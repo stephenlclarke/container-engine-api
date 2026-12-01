@@ -1879,7 +1879,7 @@ private final class FakeLoggingBackend:
         case "missing":
             throw DockerLoggingBackendError.containerNotFound(containerID)
         case "json-container":
-            return DockerContainerLoggingInspection(
+            DockerContainerLoggingInspection(
                 configuration: DockerResolvedLogConfiguration(
                     driver: "json-file",
                     options: ["max-size": "10m"]
@@ -1888,7 +1888,7 @@ private final class FakeLoggingBackend:
                 terminal: true
             )
         default:
-            return DockerContainerLoggingInspection(
+            DockerContainerLoggingInspection(
                 configuration: DockerResolvedLogConfiguration(
                     driver: "local",
                     options: ["max-file": "5"]

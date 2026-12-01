@@ -334,10 +334,7 @@ enum ProviderSessionUnixSocket {
                     )
                 }
             }
-            guard bindResult == 0, Darwin.listen(descriptor, 128) == 0 else {
-                throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
-            }
-            guard chmod(path, S_IRUSR | S_IWUSR) == 0 else {
+            guard bindResult == 0, Darwin.listen(descriptor, 128) == 0, chmod(path, S_IRUSR | S_IWUSR) == 0 else {
                 throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
             }
             var status = stat()

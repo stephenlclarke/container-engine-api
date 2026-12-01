@@ -961,11 +961,7 @@ private final class DockerHTTPHandler:
     }
 
     private func enqueueRequest(context: ChannelHandlerContext) {
-        guard let head = requestHead else {
-            context.close(promise: nil)
-            return
-        }
-        guard pendingRequests.count < limits.maximumPendingRequests else {
+        guard let head = requestHead, pendingRequests.count < limits.maximumPendingRequests else {
             context.close(promise: nil)
             return
         }
@@ -1421,7 +1417,7 @@ private final class DockerHTTPHandler:
         guard
             head.headers["Upgrade"].first?.lowercased() == "websocket",
             head.headers["Connection"].first?.lowercased()
-            .contains("upgrade") == true
+                .contains("upgrade") == true
         else {
             return .failure(.notWebSocket)
         }

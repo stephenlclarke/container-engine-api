@@ -554,7 +554,7 @@ public enum ProviderHandoffPossessionProofCodec {
         guard
             !proofID.isEmpty,
             [.destinationPayloadEncryption, .destinationLineageKeyEncryption]
-            .contains(destinationKeyPurpose),
+                .contains(destinationKeyPurpose),
             nonce.count == 24
         else {
             throw ProviderHandoffEnvelopeCodecError.invalidPossessionProof

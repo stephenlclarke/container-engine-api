@@ -523,8 +523,8 @@ public struct ProviderHandoffGatewayKeyStore: Sendable {
             !context.owningBundleIdentifier.isEmpty,
             context.owningBundleIdentifier.utf8.count <= 256,
             context.owningBundleIdentifier
-            .precomposedStringWithCanonicalMapping
-            == context.owningBundleIdentifier,
+                .precomposedStringWithCanonicalMapping
+                == context.owningBundleIdentifier,
             (try? ProviderHandoffDigest.parseSHA256(
                 context.codeRequirementDigestSHA256
             )) != nil,
