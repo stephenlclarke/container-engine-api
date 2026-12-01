@@ -201,7 +201,7 @@ func `public gateway preserves four MiB raw duplex input`() async throws {
     }
 }
 
-// Leave Swift's cooperative workers available to the gateway while the fixture does blocking I/O.
+/// Leave Swift's cooperative workers available to the gateway while the fixture does blocking I/O.
 private func onSocketWorker<T: Sendable>(_ operation: @Sendable @escaping () throws -> T) async throws -> T {
     try await withCheckedThrowingContinuation { continuation in
         DispatchQueue.global().async {

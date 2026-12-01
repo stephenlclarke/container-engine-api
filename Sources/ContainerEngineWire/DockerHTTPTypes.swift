@@ -20,8 +20,13 @@ import Foundation
 public enum ContainerEngineNativeControl: String, Sendable {
     case recovery
 
-    public var capabilityIdentifier: String { "engine.control.\(rawValue)" }
-    public var requestPath: String { "/_container-family/\(rawValue)" }
+    public var capabilityIdentifier: String {
+        "engine.control.\(rawValue)"
+    }
+
+    public var requestPath: String {
+        "/_container-family/\(rawValue)"
+    }
 }
 
 public enum DockerHTTPMethod: String, CaseIterable, Codable, Sendable {
