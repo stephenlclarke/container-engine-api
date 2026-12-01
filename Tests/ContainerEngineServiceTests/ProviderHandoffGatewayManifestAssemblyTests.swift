@@ -11,7 +11,14 @@ import Foundation
 import Security
 import Testing
 
-@Suite("Provider handoff gateway manifest assembly", .serialized)
+var hostedKeychainTestsEnabled: Bool {
+    ProcessInfo.processInfo.environment["GITHUB_ACTIONS"] == "true"
+        && ProcessInfo.processInfo.environment["RUNNER_ENVIRONMENT"] == "github-hosted"
+        && !FileManager.default.fileExists(atPath: FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent(".config/container-stack/pause-host-tests").path)
+}
+
+@Suite("Provider handoff gateway manifest assembly", .serialized, .enabled(if: hostedKeychainTestsEnabled))
 struct ProviderHandoffGatewayManifestAssemblyTests {
     private static let sourceRoot =
         "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
