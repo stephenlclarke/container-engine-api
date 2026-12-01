@@ -7,7 +7,7 @@
 import Foundation
 import Testing
 
-@Suite("Provider handoff provider key store", .serialized)
+@Suite("Provider handoff provider key store", .serialized, .enabled(if: hostedKeychainTestsEnabled))
 struct ProviderHandoffProviderKeyStoreTests {
     @Test
     func `Current identity cache coalesces success and retries failure`() throws {

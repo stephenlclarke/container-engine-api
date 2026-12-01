@@ -7,7 +7,7 @@
 import Foundation
 import Testing
 
-@Suite("Provider handoff lineage key store", .serialized)
+@Suite("Provider handoff lineage key store", .serialized, .enabled(if: hostedKeychainTestsEnabled))
 struct ProviderHandoffLineageKeyStoreTests {
     @Test
     func `Lineage keys survive restart and remain version separated`() throws {
