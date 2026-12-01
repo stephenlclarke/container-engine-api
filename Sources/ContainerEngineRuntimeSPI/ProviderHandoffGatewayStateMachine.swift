@@ -679,11 +679,7 @@ public enum ProviderHandoffGatewayStateMachine {
             !manifest.destinationKeyPossessionProofDigestsSHA256.isEmpty
             || manifest.parts.allSatisfy({
                 $0.payload.protection == .authenticatedPlaintext
-            })
-        else {
-            throw ProviderHandoffGatewayStateError.invalidManifest
-        }
-        guard
+            }),
             try ProviderHandoffProjections.manifestDigest(manifest)
             == manifest.manifestDigest,
             manifest.coordinatorSignature.purpose == .coordinatorManifestSigning,

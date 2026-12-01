@@ -488,10 +488,10 @@ public actor ProviderHandoffGatewayCoordinator {
             contribution.resultingLineageDigestKeyVersion
             == request.resultingLineageDigestKeyVersion,
             contribution.destinationSealedLineageKeyEnvelope
-            .destinationKeyID
-            == request.destinationLineageKeyEncryptionKey.keyID,
+                .destinationKeyID
+                == request.destinationLineageKeyEncryptionKey.keyID,
             contribution.destinationSealedLineageKeyEnvelope
-            .sourceStateRootUUID == request.sourceStateRootUUID
+                .sourceStateRootUUID == request.sourceStateRootUUID
         else {
             throw ProviderHandoffGatewayCoordinatorError
                 .invalidPartReceipt(request.partKind)
@@ -1603,18 +1603,18 @@ public actor ProviderHandoffGatewayCoordinator {
                 contribution.sourceObjectRecord.receivedByteCount
                 == part.payload.transportByteLength,
                 contribution.destinationSealedLineageKeyEnvelope
-                .sourceStateRootUUID == root,
+                    .sourceStateRootUUID == root,
                 contribution.destinationSealedLineageKeyEnvelope
-                .authorityLineageUUID
-                == contribution.authorityLineageUUID,
+                    .authorityLineageUUID
+                    == contribution.authorityLineageUUID,
                 contribution.destinationSealedLineageKeyEnvelope.keyVersion
                 == contribution.lineageDigestKeyVersion,
                 contribution.destinationSealedLineageKeyEnvelope
-                .destinationKeyPurpose
-                == .destinationLineageKeyEncryption,
+                    .destinationKeyPurpose
+                    == .destinationLineageKeyEncryption,
                 contribution.destinationSealedLineageKeyEnvelope
-                .destinationKeyID
-                == destinationPossession.lineageEncryptionKey.keyID,
+                    .destinationKeyID
+                    == destinationPossession.lineageEncryptionKey.keyID,
                 part.payload.destinationEncryption.map({
                     $0.destinationKeyPurpose
                         == .destinationPayloadEncryption
@@ -1794,14 +1794,14 @@ public actor ProviderHandoffGatewayCoordinator {
         for index in result.destinationSealedLineageKeyEnvelopes.indices {
             guard
                 result.destinationSealedLineageKeyEnvelopes[index]
-                .sourceStateRootUUID == nil,
+                    .sourceStateRootUUID == nil,
                 let replacement = unsigned
-                .destinationSealedLineageKeyEnvelopes.first(where: {
-                    $0.envelopeID
-                        == result.destinationSealedLineageKeyEnvelopes[index]
-                        .envelopeID
-                        && $0.sourceStateRootUUID == nil
-                })
+                    .destinationSealedLineageKeyEnvelopes.first(where: {
+                        $0.envelopeID
+                            == result.destinationSealedLineageKeyEnvelopes[index]
+                            .envelopeID
+                            && $0.sourceStateRootUUID == nil
+                    })
             else { continue }
             result.destinationSealedLineageKeyEnvelopes[index]
                 .envelopeSignature = replacement.envelopeSignature

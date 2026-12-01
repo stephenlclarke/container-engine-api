@@ -148,7 +148,7 @@ public enum ProviderHandoffProviderKeyControlCodec {
             validFingerprint(value.challenge.destinationProviderFingerprint),
             canonicalUUID(value.challenge.destinationStateRootUUID),
             [.destinationPayloadEncryption, .destinationLineageKeyEncryption]
-            .contains(value.challenge.destinationKeyPurpose),
+                .contains(value.challenge.destinationKeyPurpose),
             !value.challenge.destinationKeyID.isEmpty,
             value.challenge.challengeEphemeralPublicKey.count == 32,
             value.challenge.challengeNonce.count == 24,
@@ -185,7 +185,7 @@ public enum ProviderHandoffProviderKeyControlCodec {
             validFingerprint(value.destinationProviderFingerprint),
             canonicalUUID(value.destinationStateRootUUID),
             [.destinationPayloadEncryption, .destinationLineageKeyEncryption]
-            .contains(value.destinationKeyPurpose),
+                .contains(value.destinationKeyPurpose),
             !value.destinationKeyID.isEmpty,
             value.challengeEphemeralPublicKey.count == 32,
             value.challengeNonce.count == 24,

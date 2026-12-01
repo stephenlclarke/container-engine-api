@@ -44,6 +44,10 @@ The executable, reusable service lifecycle, and provider-session boundary are im
 
 ## Documentation
 
+CI runs the address and thread sanitizer bundles on GitHub-hosted macOS.
+The bundle runner skips sanitizer fixtures on local and self-hosted machines.
+Ordinary test bundles are unaffected.
+
 Browse the [container-engine-api DocC reference](https://stephenlclarke.github.io/api/container-engine-api/) as part of the integrated container developer API collection.
 
 Generate the same static site locally with:

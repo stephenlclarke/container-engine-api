@@ -473,10 +473,7 @@ public enum ProviderHandoffProjections {
     private static func revisionVectorWithDigest(
         _ vector: ProviderHandoffRevisionVectorV1
     ) throws -> ProviderHandoffCanonicalValue {
-        guard try revisionVectorDigest(vector) == vector.revisionVectorDigestSHA256 else {
-            throw ProviderHandoffProjectionError.invalidRecord
-        }
-        guard case let .map(entries) = try revisionVector(vector) else {
+        guard try revisionVectorDigest(vector) == vector.revisionVectorDigestSHA256, case let .map(entries) = try revisionVector(vector) else {
             throw ProviderHandoffProjectionError.invalidRecord
         }
         return try .map(

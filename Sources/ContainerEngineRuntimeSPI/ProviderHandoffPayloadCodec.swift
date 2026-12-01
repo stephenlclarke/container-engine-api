@@ -1244,9 +1244,9 @@ public enum ProviderHandoffPayloadCodec {
     ) throws -> String? {
         switch value {
         case .null?:
-            return nil
+            nil
         case let .textString(text)?:
-            return text
+            text
         default:
             throw ProviderHandoffPayloadCodecError.invalidPackage
         }

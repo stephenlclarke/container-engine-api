@@ -41,64 +41,62 @@ final class ProviderSessionSocket: @unchecked Sendable {
     }
 
     func readFrame() async throws -> ProviderSessionFrame {
+        try await Self.performSocketIO(readLockedFrame)
+    }
+
+    func writeFrame(_ frame: ProviderSessionFrame) async throws {
+        try await Self.performSocketIO { [self] in try writeLockedFrame(frame) }
+    }
+
+    private static func performSocketIO<T: Sendable>(_ operation: @escaping @Sendable () throws -> T) async throws -> T {
         try await withCheckedThrowingContinuation { continuation in
-            DispatchQueue.global(qos: .userInitiated).async { [self] in
-                do {
-                    let frame = try readLock.withLock {
-                        var lengthBytes = [UInt8](repeating: 0, count: 4)
-                        try readExactly(into: &lengthBytes)
-                        let length = lengthBytes.reduce(UInt32(0)) { value, byte in
-                            (value << 8) | UInt32(byte)
-                        }
-                        guard length > 0, length <= Self.maximumFrameBytes else {
-                            throw ContainerEngineProviderSessionError.frameTooLarge(Int(length))
-                        }
-                        var payload = [UInt8](repeating: 0, count: Int(length))
-                        try readExactly(into: &payload)
-                        do {
-                            return try JSONDecoder().decode(
-                                ProviderSessionFrame.self,
-                                from: Data(payload)
-                            )
-                        } catch let error as ContainerEngineProviderSessionError {
-                            throw error
-                        } catch {
-                            throw ContainerEngineProviderSessionError.invalidFrame(
-                                String(describing: error)
-                            )
-                        }
-                    }
-                    continuation.resume(returning: frame)
-                } catch {
-                    continuation.resume(throwing: error)
-                }
+            DispatchQueue.global(qos: .userInitiated).async {
+                continuation.resume(with: Result(catching: operation))
             }
         }
     }
 
-    func writeFrame(_ frame: ProviderSessionFrame) async throws {
-        try await withCheckedThrowingContinuation { continuation in
-            DispatchQueue.global(qos: .userInitiated).async { [self] in
-                do {
-                    try writeLock.withLock {
-                        let encoder = JSONEncoder()
-                        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-                        let payload = try encoder.encode(frame)
-                        guard payload.count <= Self.maximumFrameBytes else {
-                            throw ContainerEngineProviderSessionError.frameTooLarge(payload.count)
-                        }
-                        var length = UInt32(payload.count).bigEndian
-                        try withUnsafeBytes(of: &length) { bytes in
-                            try writeAll(bytes)
-                        }
-                        try payload.withUnsafeBytes { bytes in
-                            try writeAll(bytes)
-                        }
-                    }
-                    continuation.resume()
-                } catch {
-                    continuation.resume(throwing: error)
-                }
+    private func readLockedFrame() throws -> ProviderSessionFrame {
+        try readLock.withLock {
+            var lengthBytes = [UInt8](repeating: 0, count: 4)
+            try readExactly(into: &lengthBytes)
+            let length = lengthBytes.reduce(UInt32(0)) { value, byte in
+                (value << 8) | UInt32(byte)
+            }
+            guard length > 0, length <= Self.maximumFrameBytes else {
+                throw ContainerEngineProviderSessionError.frameTooLarge(Int(length))
+            }
+            var payload = [UInt8](repeating: 0, count: Int(length))
+            try readExactly(into: &payload)
+            do {
+                return try JSONDecoder().decode(
+                    ProviderSessionFrame.self,
+                    from: Data(payload)
+                )
+            } catch let error as ContainerEngineProviderSessionError {
+                throw error
+            } catch {
+                throw ContainerEngineProviderSessionError.invalidFrame(
+                    String(describing: error)
+                )
+            }
+        }
+    }
+
+    private func writeLockedFrame(_ frame: ProviderSessionFrame) throws {
+        try writeLock.withLock {
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+            let payload = try encoder.encode(frame)
+            guard payload.count <= Self.maximumFrameBytes else {
+                throw ContainerEngineProviderSessionError.frameTooLarge(payload.count)
+            }
+            var length = UInt32(payload.count).bigEndian
+            try withUnsafeBytes(of: &length) { bytes in
+                try writeAll(bytes)
+            }
+            try payload.withUnsafeBytes { bytes in
+                try writeAll(bytes)
             }
         }
     }
@@ -334,10 +332,7 @@ enum ProviderSessionUnixSocket {
                     )
                 }
             }
-            guard bindResult == 0, Darwin.listen(descriptor, 128) == 0 else {
-                throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
-            }
-            guard chmod(path, S_IRUSR | S_IWUSR) == 0 else {
+            guard bindResult == 0, Darwin.listen(descriptor, 128) == 0, chmod(path, S_IRUSR | S_IWUSR) == 0 else {
                 throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
             }
             var status = stat()

@@ -119,11 +119,7 @@ public enum ProviderHandoffIdentityLifecyclePayloadCodec {
                 entry.recordKind == recordKind,
                 entry.schemaVersion
                 == ProviderHandoffIdentityLifecycleContainerV1.schemaVersion,
-                canonicalUUID(entry.sourceStateRootUUID)
-            else {
-                throw ProviderHandoffIdentityLifecyclePayloadError.invalidPackage
-            }
-            guard
+                canonicalUUID(entry.sourceStateRootUUID),
                 case let .byteString(json) =
                 try ProviderHandoffCanonicalCBOR
                     .decode(entry.canonicalRecordBytes)

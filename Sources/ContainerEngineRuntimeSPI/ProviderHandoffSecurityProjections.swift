@@ -123,9 +123,9 @@ extension ProviderHandoffProjections {
             {
                 guard
                     let digest = part.payload.canonicalContentDigest
-                    .orderedSourceDigests.first(where: {
-                        $0.sourceStateRootUUID == source.stateRootUUID
-                    })
+                        .orderedSourceDigests.first(where: {
+                            $0.sourceStateRootUUID == source.stateRootUUID
+                        })
                 else {
                     throw ProviderHandoffProjectionError.invalidRecord
                 }
