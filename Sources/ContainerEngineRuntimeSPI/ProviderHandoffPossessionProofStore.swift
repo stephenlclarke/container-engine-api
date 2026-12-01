@@ -219,7 +219,7 @@ public struct ProviderHandoffPossessionProofStore: Sendable {
         }
         guard
             try ProviderHandoffProjections
-            .destinationPossessionProofRecordDigest(proof) == digest
+                .destinationPossessionProofRecordDigest(proof) == digest
         else {
             throw ProviderHandoffPossessionProofStoreError.invalidEncoding
         }

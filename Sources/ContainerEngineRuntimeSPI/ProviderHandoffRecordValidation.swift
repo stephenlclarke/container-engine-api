@@ -291,8 +291,8 @@ public enum ProviderHandoffRecordValidator {
             manifest.destinationPreCommitExpectation.stateRootUUID
             == manifest.destinationStateRootUUID,
             manifest.destinationPreCommitExpectation.expectedHeader
-            .stagedAuthorityLineageUUID
-            == manifest.resultingAuthorityLineageUUID
+                .stagedAuthorityLineageUUID
+                == manifest.resultingAuthorityLineageUUID
         else {
             throw ProviderHandoffRecordValidationError.invalidManifest
         }

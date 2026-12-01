@@ -50,6 +50,17 @@ jobs:
             "$test_bin_path/container-engine-apiPackageTests.xctest/Contents/MacOS/container-engine-apiPackageTests" \
             --no-parallel
 
+      - name: Test with address and thread sanitizers
+        run: |
+          for sanitizer in address thread; do
+            scratch="$RUNNER_TEMP/engine-api-$sanitizer"
+            swift build --disable-automatic-resolution --scratch-path "$scratch" --sanitize="$sanitizer" --build-tests
+            bin="$(swift build --disable-automatic-resolution --scratch-path "$scratch" --show-bin-path)"
+            Tools/ci/run-swift-testing-bundle.sh \
+              "$bin/container-engine-apiPackageTests.xctest/Contents/MacOS/container-engine-apiPackageTests" \
+              --sanitize="$sanitizer" --no-parallel
+          done
+
   documentation:
     name: Build DocC documentation
     if: github.event_name == 'release'

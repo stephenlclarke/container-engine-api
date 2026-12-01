@@ -152,7 +152,7 @@ public struct ProviderHandoffProviderIdentityV1: Sendable {
     ) throws -> ProviderHandoffSignatureV1 {
         guard
             [.sourceManifestSigning, .lineageKeyEnvelopeSigning]
-            .contains(purpose),
+                .contains(purpose),
             let privateKey = privateKeysByPurpose[purpose]
         else {
             throw ProviderHandoffProviderKeyStoreError.keyNotFound(purpose)
@@ -189,7 +189,7 @@ public struct ProviderHandoffProviderIdentityV1: Sendable {
             == context.providerFingerprint,
             challenge.destinationStateRootUUID == context.stateRootUUID,
             [.destinationPayloadEncryption, .destinationLineageKeyEncryption]
-            .contains(challenge.destinationKeyPurpose),
+                .contains(challenge.destinationKeyPurpose),
             let destinationPrivateKey = privateKeysByPurpose[
                 challenge.destinationKeyPurpose
             ],
@@ -299,7 +299,7 @@ public struct ProviderHandoffProviderIdentityV1: Sendable {
             payload.descriptor.destinationEncryption?.destinationKeyPurpose
             == .destinationPayloadEncryption,
             let keyID = payload.descriptor.destinationEncryption?
-            .destinationKeyID,
+                .destinationKeyID,
             try trustKey(for: .destinationPayloadEncryption).keyID == keyID,
             let privateKey = privateKeysByPurpose[
                 .destinationPayloadEncryption
@@ -333,7 +333,7 @@ public struct ProviderHandoffProviderIdentityV1: Sendable {
             payload.descriptor.destinationEncryption?.destinationKeyPurpose
             == .destinationPayloadEncryption,
             let keyID = payload.descriptor.destinationEncryption?
-            .destinationKeyID,
+                .destinationKeyID,
             try trustKey(for: .destinationPayloadEncryption).keyID == keyID,
             let privateKey = privateKeysByPurpose[
                 .destinationPayloadEncryption
@@ -369,7 +369,7 @@ public struct ProviderHandoffProviderIdentityV1: Sendable {
             payload.descriptor.destinationEncryption?.destinationKeyPurpose
             == .destinationPayloadEncryption,
             let keyID = payload.descriptor.destinationEncryption?
-            .destinationKeyID,
+                .destinationKeyID,
             try trustKey(for: .destinationPayloadEncryption).keyID == keyID,
             let privateKey = privateKeysByPurpose[
                 .destinationPayloadEncryption
@@ -690,8 +690,8 @@ public struct ProviderHandoffProviderKeyStore: Sendable {
             !context.owningBundleIdentifier.isEmpty,
             context.owningBundleIdentifier.utf8.count <= 256,
             context.owningBundleIdentifier
-            .precomposedStringWithCanonicalMapping
-            == context.owningBundleIdentifier,
+                .precomposedStringWithCanonicalMapping
+                == context.owningBundleIdentifier,
             (try? ProviderHandoffDigest.parseSHA256(
                 context.codeRequirementDigestSHA256
             ))?.count == 32,
@@ -737,7 +737,7 @@ public struct ProviderHandoffProviderKeyStore: Sendable {
             key.revocationReason == nil,
             !key.provenance.enrollmentID.isEmpty,
             UUID(uuidString: key.provenance.enrollmentID)?.uuidString
-            .lowercased() == key.provenance.enrollmentID,
+                .lowercased() == key.provenance.enrollmentID,
             material.privateKey.count == 32
         else {
             throw ProviderHandoffProviderKeyStoreError.invalidKey(key.purpose)
