@@ -2410,21 +2410,22 @@ final class RawDockerInputReadController: @unchecked Sendable {
                 return
             }
             channel.eventLoop.execute { [weak self] in
-                guard let self else {
-                    return
-                }
-                lock.withLock {
-                    self.active = true
-                    self.readBatchComplete = true
-                }
-                if isDrained() {
-                    lock.withLock {
-                        self.isQueueDrained = true
-                    }
-                }
-                readIfReady()
+                self?.activate(isDrained: isDrained)
             }
         }
+    }
+
+    private func activate(isDrained: () -> Bool) {
+        lock.withLock {
+            active = true
+            readBatchComplete = true
+        }
+        if isDrained() {
+            lock.withLock {
+                isQueueDrained = true
+            }
+        }
+        readIfReady()
     }
 
     func inputReceived() {
