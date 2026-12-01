@@ -182,21 +182,30 @@ func `public gateway preserves four MiB raw duplex input`() async throws {
         let payload = Data(
             (0 ..< 4 * 1024 * 1024).map { UInt8(truncatingIfNeeded: $0) }
         )
-        let writer = Task.detached {
+        async let writer: Void = onSocketWorker {
             try client.write(payload)
             try client.closeWrite()
         }
         do {
-            let output = try client.readExactly(
-                payload.count,
-                timeoutMilliseconds: 10000
-            )
-            try await writer.value
+            let output = try await onSocketWorker {
+                try client.readExactly(payload.count, timeoutMilliseconds: 10000)
+            }
+            try await writer
             #expect(output == payload)
         } catch {
-            client.close()
-            _ = try? await writer.value
+            // Wake a blocked write without closing its descriptor before it returns.
+            client.shutdownBothDirections()
+            _ = try? await writer
             throw error
+        }
+    }
+}
+
+// Leave Swift's cooperative workers available to the gateway while the fixture does blocking I/O.
+private func onSocketWorker<T: Sendable>(_ operation: @Sendable @escaping () throws -> T) async throws -> T {
+    try await withCheckedThrowingContinuation { continuation in
+        DispatchQueue.global().async {
+            continuation.resume(with: Result { try operation() })
         }
     }
 }
@@ -530,6 +539,10 @@ private final class GatewayUnixSocketClient: @unchecked Sendable {
         guard shutdown(descriptor, SHUT_WR) == 0 else {
             throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
         }
+    }
+
+    func shutdownBothDirections() {
+        _ = Darwin.shutdown(descriptor, SHUT_RDWR)
     }
 
     func close() {
