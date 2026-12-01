@@ -16,6 +16,19 @@
 
 import Foundation
 
+/// Opt-in container-family controls, separate from the Docker Engine API.
+public enum ContainerEngineNativeControl: String, Sendable {
+    case recovery
+
+    public var capabilityIdentifier: String {
+        "engine.control.\(rawValue)"
+    }
+
+    public var requestPath: String {
+        "/_container-family/\(rawValue)"
+    }
+}
+
 public enum DockerHTTPMethod: String, CaseIterable, Codable, Sendable {
     case delete = "DELETE"
     case get = "GET"
