@@ -12,9 +12,8 @@ import Foundation
 /// Owns Engine route advertisement and dispatch for exactly one selected provider.
 public struct ContainerEngineGatewayResponder: DockerHTTPResponder, Sendable {
     /// Opt-in native control protocol, distinct from the generated Docker API.
-    public static let recoveryCapabilityIdentifier = "engine.control.recovery"
+    public static let recoveryCapabilityIdentifier = ContainerEngineNativeControl.recovery.capabilityIdentifier
     public static let recoveryCapabilityVersion: UInt32 = 1
-    private static let recoveryPath = "/_container-family/recovery"
 
     private static let gatewayRouteIdentifiers: Set<String> = [
         "SystemPing",
@@ -56,7 +55,7 @@ public struct ContainerEngineGatewayResponder: DockerHTTPResponder, Sendable {
         ].map { method, identifier in
             try DockerRouteMetadata(
                 identifier: identifier, method: method,
-                pattern: DockerRoutePattern(Self.recoveryPath),
+                pattern: DockerRoutePattern(ContainerEngineNativeControl.recovery.requestPath),
                 introduced: dockerLedger.minimumAPIVersion,
                 responseMode: .bytes, disposition: .implemented
             )
