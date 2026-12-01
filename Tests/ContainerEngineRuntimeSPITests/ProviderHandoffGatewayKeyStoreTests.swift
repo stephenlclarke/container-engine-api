@@ -7,7 +7,14 @@
 import Foundation
 import Testing
 
-@Suite("Provider handoff gateway key store", .serialized)
+var hostedKeychainTestsEnabled: Bool {
+    ProcessInfo.processInfo.environment["GITHUB_ACTIONS"] == "true"
+        && ProcessInfo.processInfo.environment["RUNNER_ENVIRONMENT"] == "github-hosted"
+        && !FileManager.default.fileExists(atPath: FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent(".config/container-stack/pause-host-tests").path)
+}
+
+@Suite("Provider handoff gateway key store", .serialized, .enabled(if: hostedKeychainTestsEnabled))
 struct ProviderHandoffGatewayKeyStoreTests {
     @Test
     func `Gateway identity signs a complete provider trust registry`() throws {

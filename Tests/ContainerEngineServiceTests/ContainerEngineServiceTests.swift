@@ -255,7 +255,7 @@ struct ContainerEngineServiceTests {
         await server.value
     }
 
-    @Test func `attested provider enrollment installs trust before serving`() async throws {
+    @Test(.enabled(if: hostedKeychainTestsEnabled)) func `attested provider enrollment installs trust before serving`() async throws {
         let root = URL(fileURLWithPath: "/tmp", isDirectory: true)
             .appendingPathComponent(
                 "ces-trust-\(UUID().uuidString.prefix(8))",

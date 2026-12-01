@@ -44,6 +44,9 @@ The executable, reusable service lifecycle, and provider-session boundary are im
 
 ## Documentation
 
+Tests that create handoff keys or transaction secrets in the macOS Keychain are
+hosted-only. Pure query construction and ordinary socket tests still run locally.
+
 CI runs the address and thread sanitizer bundles on GitHub-hosted macOS.
 The bundle runner skips sanitizer fixtures on local and self-hosted machines.
 Ordinary test bundles are unaffected.

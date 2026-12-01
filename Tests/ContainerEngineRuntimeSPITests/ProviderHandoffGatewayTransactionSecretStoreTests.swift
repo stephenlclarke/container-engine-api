@@ -8,7 +8,7 @@ import Foundation
 import Security
 import Testing
 
-@Suite("Provider handoff gateway transaction secret store", .serialized)
+@Suite("Provider handoff gateway transaction secret store", .serialized, .enabled(if: hostedKeychainTestsEnabled))
 struct ProviderHandoffGatewayTransactionSecretStoreTests {
     @Test
     func `Transaction derivations survive restart and remain domain separated`() throws {
