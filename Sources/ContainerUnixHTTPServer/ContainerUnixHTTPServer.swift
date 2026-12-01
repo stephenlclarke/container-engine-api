@@ -2445,10 +2445,7 @@ final class RawDockerInputReadController: @unchecked Sendable {
             return
         }
         channel.eventLoop.execute { [weak self] in
-            guard let self else {
-                return
-            }
-            guard isDrained() else {
+            guard let self, isDrained() else {
                 return
             }
             lock.withLock {
