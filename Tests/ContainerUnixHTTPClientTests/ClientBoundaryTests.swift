@@ -14,9 +14,11 @@ struct ClientBoundaryTests {
                 try ContainerUnixHTTPClient(socketPath: path)
             }
         }
-        let path = URL(fileURLWithPath: ProcessInfo.processInfo.environment["TEST_TMPDIR"]
-            ?? FileManager.default.temporaryDirectory.path)
-            .appendingPathComponent("absent-\(UUID().uuidString.prefix(8))").path
+        let path = URL(
+            fileURLWithPath: ProcessInfo.processInfo.environment["TEST_TMPDIR"]
+                ?? FileManager.default.temporaryDirectory.path
+        )
+        .appendingPathComponent("absent-\(UUID().uuidString.prefix(8))").path
         let client = try ContainerUnixHTTPClient(socketPath: path)
         await #expect(throws: POSIXError.self) { try await client.send(DockerHTTPRequest(method: .get, target: "/")) }
         #expect(!FileManager.default.fileExists(atPath: path))
@@ -205,8 +207,7 @@ struct ClientBoundaryTests {
 
     @Test
     func `valid chunks extensions and trailers preserve bytes`() async throws {
-        let peer = try RawClientPeer(response:
-            "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n2;test=yes\r\nhi\r\n0\r\nX-Result: ok\r\n\r\n")
+        let peer = try RawClientPeer(response: "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n2;test=yes\r\nhi\r\n0\r\nX-Result: ok\r\n\r\n")
         do {
             let client = try ContainerUnixHTTPClient(socketPath: peer.socketPath)
             let result = try await client.send(DockerHTTPRequest(method: .get, target: "/"))

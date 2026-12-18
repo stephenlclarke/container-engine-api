@@ -71,8 +71,7 @@ public struct ContainerEngineProviderHandoffControlService:
                     body: ProviderHandoffBundleObjectControlCodec.encodeRecord(
                         record
                     ),
-                    mediaType:
-                    ProviderHandoffBundleObjectControlCodec.recordMediaType
+                    mediaType: ProviderHandoffBundleObjectControlCodec.recordMediaType
                 )
             case .objectAppend:
                 let value =
@@ -89,8 +88,7 @@ public struct ContainerEngineProviderHandoffControlService:
                     body: ProviderHandoffBundleObjectControlCodec.encodeRecord(
                         record
                     ),
-                    mediaType:
-                    ProviderHandoffBundleObjectControlCodec.recordMediaType
+                    mediaType: ProviderHandoffBundleObjectControlCodec.recordMediaType
                 )
             case .objectVerify:
                 let value =
@@ -105,8 +103,7 @@ public struct ContainerEngineProviderHandoffControlService:
                     body: ProviderHandoffBundleObjectControlCodec.encodeRecord(
                         record
                     ),
-                    mediaType:
-                    ProviderHandoffBundleObjectControlCodec.recordMediaType
+                    mediaType: ProviderHandoffBundleObjectControlCodec.recordMediaType
                 )
             case .objectRead:
                 let value =
@@ -126,8 +123,7 @@ public struct ContainerEngineProviderHandoffControlService:
                             bytes: bytes
                         )
                     ),
-                    mediaType:
-                    ProviderHandoffBundleObjectControlCodec.chunkMediaType
+                    mediaType: ProviderHandoffBundleObjectControlCodec.chunkMediaType
                 )
             case .destinationKeyPossession, .destinationKeySnapshot,
                  .partActivate, .partCompensate, .partExport, .partPromote,

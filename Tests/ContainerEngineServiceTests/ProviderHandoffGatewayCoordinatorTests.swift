@@ -78,8 +78,7 @@ struct ProviderHandoffGatewayCoordinatorTests {
             tokenID: Self.tokenID,
             tokenRevision: 1,
             orderedSourceStateRootUUIDs: [Self.sourceRoot],
-            destinationProviderFingerprint:
-            endpoints.destination.fingerprint.digest,
+            destinationProviderFingerprint: endpoints.destination.fingerprint.digest,
             destinationStateRootUUID: Self.destinationRoot,
             trustRegistryRevision: 1,
             resultingAuthorityLineageUUID: Self.sourceLineage,
@@ -235,14 +234,12 @@ struct ProviderHandoffGatewayCoordinatorTests {
                 selectionRevision: 1,
                 selectedProviderFingerprint: sourceProvider,
                 selectedStateRootUUID: sourceRoot,
-                providerRegistrationDigestSHA256:
-                String(sourceProvider.dropFirst("sha256:".count)),
+                providerRegistrationDigestSHA256: String(sourceProvider.dropFirst("sha256:".count)),
                 trustRegistryRevision: 1
             ),
             socketDiscovery: ProviderHandoffSocketDiscoveryRecordV1(
                 discoveryRevision: 1,
-                socketInstanceUUID:
-                "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+                socketInstanceUUID: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
                 ownerUID: 501,
                 minimumEngineAPIVersion: "1.44",
                 maximumEngineAPIVersion: "1.53",
@@ -299,8 +296,7 @@ struct ProviderHandoffGatewayCoordinatorTests {
                         )
                     ]
                 ),
-                mediaType:
-                "application/vnd.io.github.stephenlclarke.container.handoff-test.v1+cbor",
+                mediaType: "application/vnd.io.github.stephenlclarke.container.handoff-test.v1+cbor",
                 sourceOrder: [sourceRoot]
             )
         }
@@ -431,12 +427,10 @@ struct ProviderHandoffGatewayCoordinatorTests {
             role: role,
             stateRootUUID: root,
             expectedHeader: expected,
-            expectedHeaderDigestSHA256:
-            ProviderHandoffProjections.stateRootHeaderDigest(expected),
+            expectedHeaderDigestSHA256: ProviderHandoffProjections.stateRootHeaderDigest(expected),
             preCommitRevisionVector: expectedVector,
             abortHeader: aborted,
-            abortHeaderDigestSHA256:
-            ProviderHandoffProjections.stateRootHeaderDigest(aborted),
+            abortHeaderDigestSHA256: ProviderHandoffProjections.stateRootHeaderDigest(aborted),
             abortRevisionVector: abortVector
         )
     }
@@ -448,8 +442,7 @@ struct ProviderHandoffGatewayCoordinatorTests {
         var record = try store.declare(
             bundleObjectID: payload.descriptor.bundleObjectID,
             transportByteLength: payload.descriptor.transportByteLength,
-            transportDigestSHA256:
-            payload.descriptor.transportDigestSHA256
+            transportDigestSHA256: payload.descriptor.transportDigestSHA256
         )
         record = try store.append(
             bundleObjectID: payload.descriptor.bundleObjectID,
@@ -488,28 +481,23 @@ struct ProviderHandoffGatewayCoordinatorTests {
             manifestDigest: #require(transaction.token.manifestDigest),
             trustRegistryRevision: 1,
             authoritativeCommitRevision: state.authoritativeCommitRevision + 1,
-            preCommitRootExpectations:
-            transaction.token.preCommitRootExpectations,
+            preCommitRootExpectations: transaction.token.preCommitRootExpectations,
             importedParts: imported,
             destinationKeyPossessionProofDigestsSHA256: [],
             providerSelection: ProviderHandoffProviderSelectionExpectationV1(
                 expectedRecord: state.providerSelection,
-                expectedRecordDigestSHA256:
-                ProviderHandoffProjections
+                expectedRecordDigestSHA256: ProviderHandoffProjections
                     .providerSelectionDigest(state.providerSelection),
                 resultingRecord: resultingProvider,
-                resultingRecordDigestSHA256:
-                ProviderHandoffProjections
+                resultingRecordDigestSHA256: ProviderHandoffProjections
                     .providerSelectionDigest(resultingProvider)
             ),
             socketSelection: ProviderHandoffSocketSelectionExpectationV1(
                 expectedRecord: state.socketDiscovery,
-                expectedRecordDigestSHA256:
-                ProviderHandoffProjections
+                expectedRecordDigestSHA256: ProviderHandoffProjections
                     .socketDiscoveryDigest(state.socketDiscovery),
                 resultingRecord: resultingSocket,
-                resultingRecordDigestSHA256:
-                ProviderHandoffProjections
+                resultingRecordDigestSHA256: ProviderHandoffProjections
                     .socketDiscoveryDigest(resultingSocket)
             ),
             resultingAuthorityLineageUUID: sourceLineage,
@@ -520,8 +508,7 @@ struct ProviderHandoffGatewayCoordinatorTests {
             .commitIntentDigest(intent)
         let chainHead = try ProviderHandoffProjections.chainHeadDigest(
             commitDigestSHA256: commitDigest,
-            orderedPreCommitHeaders:
-            intent.preCommitRootExpectations.map(\.expectedHeader)
+            orderedPreCommitHeaders: intent.preCommitRootExpectations.map(\.expectedHeader)
         )
         let postRoots = try ProviderHandoffRecordValidator
             .derivePostCommitRoots(
@@ -536,15 +523,11 @@ struct ProviderHandoffGatewayCoordinatorTests {
                     role: expectation.role,
                     stateRootUUID: expectation.stateRootUUID,
                     commitDigestSHA256: commitDigest,
-                    expectedHeaderDigestSHA256:
-                    expectation.expectedHeaderDigestSHA256,
-                    preCommitRevisionVectorDigestSHA256:
-                    expectation.preCommitRevisionVector
+                    expectedHeaderDigestSHA256: expectation.expectedHeaderDigestSHA256,
+                    preCommitRevisionVectorDigestSHA256: expectation.preCommitRevisionVector
                         .revisionVectorDigestSHA256,
-                    postCommitHeaderDigestSHA256:
-                    post.postCommitHeaderDigestSHA256,
-                    postCommitRevisionVectorDigestSHA256:
-                    post.postCommitRevisionVector
+                    postCommitHeaderDigestSHA256: post.postCommitHeaderDigestSHA256,
+                    postCommitRevisionVectorDigestSHA256: post.postCommitRevisionVector
                         .revisionVectorDigestSHA256,
                     prepareRevision: 1
                 )
@@ -554,8 +537,7 @@ struct ProviderHandoffGatewayCoordinatorTests {
             commitDigestSHA256: commitDigest,
             handoffChainHeadDigestSHA256: chainHead,
             postCommitRoots: postRoots,
-            rootPrepareRecordDigestsSHA256:
-            prepares.map(ProviderHandoffProjections.rootPrepareDigest),
+            rootPrepareRecordDigestsSHA256: prepares.map(ProviderHandoffProjections.rootPrepareDigest),
             coordinatorSignature: placeholderSignature(
                 purpose: .coordinatorCommitSigning,
                 role: .gatewayCoordinator,
@@ -568,8 +550,7 @@ struct ProviderHandoffGatewayCoordinatorTests {
             role: .gatewayCoordinator,
             provider: nil,
             root: nil,
-            signedDigest:
-            ProviderHandoffProjections.commitRecordDigest(record)
+            signedDigest: ProviderHandoffProjections.commitRecordDigest(record)
         )
         return (record, prepares)
     }
@@ -595,8 +576,7 @@ struct ProviderHandoffGatewayCoordinatorTests {
                     role: post.role,
                     stateRootUUID: post.stateRootUUID,
                     terminalHeader: header,
-                    terminalHeaderDigestSHA256:
-                    ProviderHandoffProjections
+                    terminalHeaderDigestSHA256: ProviderHandoffProjections
                         .stateRootHeaderDigest(header),
                     terminalRevisionVector: vector
                 )
@@ -750,8 +730,7 @@ private actor TestHandoffTransport: ProviderHandoffGatewayControlTransport {
             manifestDigest: value.manifest.manifestDigest,
             partKind: value.partKind,
             bundleObjectID: part.payload.bundleObjectID,
-            payloadDescriptorDigestSHA256:
-            ProviderHandoffProjections
+            payloadDescriptorDigestSHA256: ProviderHandoffProjections
                 .payloadDescriptorDigest(part.payload)
         )
         try ProviderHandoffPartStagingStateMachine.beginRetrieval(
@@ -783,8 +762,7 @@ private actor TestHandoffTransport: ProviderHandoffGatewayControlTransport {
             expectedRevision: record.stagingRevision
         )
         try ProviderHandoffPartStagingStateMachine.recordImported(
-            receiptDigestSHA256:
-            ProviderHandoffGatewayCoordinatorTests.digest(
+            receiptDigestSHA256: ProviderHandoffGatewayCoordinatorTests.digest(
                 "receipt-\(value.partKind.rawValue)"
             ),
             in: &record,
@@ -798,8 +776,7 @@ private actor TestHandoffTransport: ProviderHandoffGatewayControlTransport {
             response: ContainerEngineProviderHandoffControlResponseV1(
                 requestID: request.requestID,
                 disposition: .completed,
-                bodyMediaType:
-                ProviderHandoffPartControlCodec.stageReceiptMediaType,
+                bodyMediaType: ProviderHandoffPartControlCodec.stageReceiptMediaType,
                 body: responseBody
             ),
             body: responseBody
@@ -828,8 +805,7 @@ private actor TestHandoffTransport: ProviderHandoffGatewayControlTransport {
             response: ContainerEngineProviderHandoffControlResponseV1(
                 requestID: request.requestID,
                 disposition: .completed,
-                bodyMediaType:
-                ProviderHandoffPartControlCodec.promotionReceiptMediaType,
+                bodyMediaType: ProviderHandoffPartControlCodec.promotionReceiptMediaType,
                 body: responseBody
             ),
             body: responseBody
@@ -852,8 +828,7 @@ private actor TestHandoffTransport: ProviderHandoffGatewayControlTransport {
             partKind: value.stage.partKind,
             tokenID: value.stage.manifest.tokenID,
             manifestID: value.stage.manifest.manifestID,
-            evidenceDigestSHA256:
-            value.terminalOutcome.outcomeDigestSHA256
+            evidenceDigestSHA256: value.terminalOutcome.outcomeDigestSHA256
         )
         let responseBody = try ProviderHandoffPartControlCodec
             .encodeOperationReceipt(receipt)
@@ -861,8 +836,7 @@ private actor TestHandoffTransport: ProviderHandoffGatewayControlTransport {
             response: ContainerEngineProviderHandoffControlResponseV1(
                 requestID: request.requestID,
                 disposition: .completed,
-                bodyMediaType:
-                ProviderHandoffPartControlCodec.operationReceiptMediaType,
+                bodyMediaType: ProviderHandoffPartControlCodec.operationReceiptMediaType,
                 body: responseBody
             ),
             body: responseBody

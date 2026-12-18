@@ -111,8 +111,7 @@ struct ProviderHandoffPortableLoggingPayloadTests {
                             stream: .stdout,
                             data: Data(
                                 repeating: UInt8(ascii: "a"),
-                                count:
-                                ProviderHandoffPortableLoggingPayloadCodec
+                                count: ProviderHandoffPortableLoggingPayloadCodec
                                     .maximumHistoryBytes + 1
                             )
                         )
@@ -224,8 +223,7 @@ struct ProviderHandoffPortableLoggingPayloadTests {
             records: []
         )
         #expect(
-            throws:
-            ProviderHandoffPortableLoggingPayloadError
+            throws: ProviderHandoffPortableLoggingPayloadError
                 .duplicateContainer("same")
         ) {
             try ProviderHandoffPortableLoggingPayloadCodec.package(

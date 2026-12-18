@@ -105,15 +105,13 @@ public struct DockerLoggingAPIController: DockerHTTPResponder, Sendable {
             if version < minimumAPIVersion {
                 return Self.errorResponse(
                     status: 400,
-                    message:
-                    "client version \(version) is too old. Minimum supported API version is \(minimumAPIVersion), please upgrade your client to a newer version"
+                    message: "client version \(version) is too old. Minimum supported API version is \(minimumAPIVersion), please upgrade your client to a newer version"
                 )
             }
             if version > maximumAPIVersion {
                 return Self.errorResponse(
                     status: 400,
-                    message:
-                    "client version \(version) is too new. Maximum supported API version is \(maximumAPIVersion)"
+                    message: "client version \(version) is too new. Maximum supported API version is \(maximumAPIVersion)"
                 )
             }
         }

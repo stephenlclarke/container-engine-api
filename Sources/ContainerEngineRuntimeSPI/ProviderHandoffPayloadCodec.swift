@@ -471,17 +471,14 @@ public enum ProviderHandoffPayloadCodec {
             transportByteLength: transportLength,
             canonicalContentDigest: contentDigest,
             transportDigestSHA256: transportDigest,
-            protection:
-            .destinationSealedFramedX25519HKDFSHA256XChaCha20Poly1305V2,
+            protection: .destinationSealedFramedX25519HKDFSHA256XChaCha20Poly1305V2,
             destinationEncryption: ProviderHandoffPayloadEncryptionV1(
-                encryptionAlgorithm:
-                .x25519HKDFSHA256XChaCha20Poly1305FramedV2,
+                encryptionAlgorithm: .x25519HKDFSHA256XChaCha20Poly1305FramedV2,
                 destinationKeyPurpose: .destinationPayloadEncryption,
                 destinationKeyID: destinationKeyID,
                 ephemeralPublicKey: ephemeralPublicKey,
                 nonce: nonce,
-                associatedDataDigestSHA256:
-                ProviderHandoffDigest.hex(associatedData)
+                associatedDataDigestSHA256: ProviderHandoffDigest.hex(associatedData)
             )
         )
         completed = true
@@ -680,8 +677,7 @@ public enum ProviderHandoffPayloadCodec {
             partKind: expectedPartKind,
             mediaType: descriptor.mediaType,
             payloadSchemaVersion: descriptor.schemaVersion,
-            canonicalPlaintextByteLength:
-            descriptor.canonicalPlaintextByteLength,
+            canonicalPlaintextByteLength: descriptor.canonicalPlaintextByteLength,
             canonicalContentDigest: descriptor.canonicalContentDigest,
             sourceStateRootUUID: nil,
             authorityLineageUUID: nil,
@@ -704,13 +700,11 @@ public enum ProviderHandoffPayloadCodec {
         let salt = try hkdfSalt(associated)
         let info = hkdfInfo(associatedData)
         let frameCount = try sealedFrameCount(
-            canonicalPlaintextByteLength:
-            descriptor.canonicalPlaintextByteLength
+            canonicalPlaintextByteLength: descriptor.canonicalPlaintextByteLength
         )
         guard
             try sealedTransportByteLength(
-                canonicalPlaintextByteLength:
-                descriptor.canonicalPlaintextByteLength,
+                canonicalPlaintextByteLength: descriptor.canonicalPlaintextByteLength,
                 frameCount: frameCount
             ) == descriptor.transportByteLength
         else {
@@ -738,8 +732,7 @@ public enum ProviderHandoffPayloadCodec {
                 baseAssociatedData: associatedData,
                 frameIndex: frameIndex,
                 frameCount: frameCount,
-                canonicalPlaintextByteLength:
-                descriptor.canonicalPlaintextByteLength,
+                canonicalPlaintextByteLength: descriptor.canonicalPlaintextByteLength,
                 framePlaintextByteLength: plaintextLength
             )
             let plaintext = try ProviderHandoffCrypto.open(
@@ -775,8 +768,7 @@ public enum ProviderHandoffPayloadCodec {
             recordDirectoryURL: recordDirectoryURL,
             expectedPartKind: expectedPartKind,
             maximumCollectionEntries: 1_000_000,
-            maximumCanonicalRecordBytes:
-            ProviderHandoffPayloadPackageFileDecoder
+            maximumCanonicalRecordBytes: ProviderHandoffPayloadPackageFileDecoder
                 .maximumCanonicalRecordBytes
         )
         let digest = try sealedContentDigest(
@@ -1458,17 +1450,14 @@ public enum ProviderHandoffPayloadCodec {
                 transportByteLength: transportLength,
                 canonicalContentDigest: contentDigest,
                 transportDigestSHA256: transportDigest,
-                protection:
-                .destinationSealedFramedX25519HKDFSHA256XChaCha20Poly1305V2,
+                protection: .destinationSealedFramedX25519HKDFSHA256XChaCha20Poly1305V2,
                 destinationEncryption: ProviderHandoffPayloadEncryptionV1(
-                    encryptionAlgorithm:
-                    .x25519HKDFSHA256XChaCha20Poly1305FramedV2,
+                    encryptionAlgorithm: .x25519HKDFSHA256XChaCha20Poly1305FramedV2,
                     destinationKeyPurpose: .destinationPayloadEncryption,
                     destinationKeyID: destinationKeyID,
                     ephemeralPublicKey: ephemeralPublicKey,
                     nonce: nonce,
-                    associatedDataDigestSHA256:
-                    ProviderHandoffDigest.hex(associatedData)
+                    associatedDataDigestSHA256: ProviderHandoffDigest.hex(associatedData)
                 )
             ),
             transportFileURL: transportFileURL

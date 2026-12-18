@@ -115,12 +115,10 @@ public struct ProviderHandoffPortableLoggingContainerSourceV2: Sendable {
         leaseGeneration: UInt64 = 1,
         providerID: String,
         providerVersion: String,
-        providerKind:
-        ProviderHandoffPortableLoggingContainerV1.ProviderKind = .native,
+        providerKind: ProviderHandoffPortableLoggingContainerV1.ProviderKind = .native,
         providerGeneration: UInt64 = 1,
         terminalHistoryEpoch: UInt64 = 0,
-        records:
-        AsyncThrowingStream<ProviderHandoffPortableLogRecordV1, any Error>
+        records: AsyncThrowingStream<ProviderHandoffPortableLogRecordV1, any Error>
     ) {
         self.containerID = containerID
         self.requestedDriver = requestedDriver
@@ -556,8 +554,7 @@ public enum ProviderHandoffPortableLoggingPayloadCodec {
                 histories.append(
                     HistoryEntryMetadata(
                         entryID: entryID,
-                        retentionProjection:
-                        historyRetentionProjection(history)
+                        retentionProjection: historyRetentionProjection(history)
                     )
                 )
             }

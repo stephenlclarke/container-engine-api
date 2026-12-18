@@ -88,8 +88,7 @@ public enum ContainerEngineServiceRunner {
                     .adoptTrustRegistryRevision(
                         trustRegistryRevision,
                         in: &$0,
-                        expectedStoreRevision:
-                        loadedGatewayState.storeRevision
+                        expectedStoreRevision: loadedGatewayState.storeRevision
                     )
             }
         }
@@ -114,13 +113,10 @@ public enum ContainerEngineServiceRunner {
             ProviderHandoffGatewayCoordinator(
                 store: handoffStore,
                 bootstrap: $0.bootstrap,
-                manifestAuthority:
-                ProviderHandoffGatewayManifestAuthorityV1(
+                manifestAuthority: ProviderHandoffGatewayManifestAuthorityV1(
                     gatewayIdentity: $0,
-                    trustRegistryStore:
-                    scopedTrustConfiguration.trustRegistryStore,
-                    possessionProofStore:
-                    ProviderHandoffPossessionProofStore(
+                    trustRegistryStore: scopedTrustConfiguration.trustRegistryStore,
+                    possessionProofStore: ProviderHandoffPossessionProofStore(
                         root: stateDirectory
                             .appendingPathComponent(
                                 "provider-handoff",
@@ -230,13 +226,10 @@ public enum ContainerEngineServiceRunner {
         let gatewayCodeIdentity = try ProviderHandoffCodeIdentity.current()
         let gatewayIdentity = try configuration.gatewayKeyStore.loadOrCreate(
             context: ProviderHandoffGatewayKeyEnrollmentContextV1(
-                owningBundleIdentifier:
-                gatewayCodeIdentity.signingIdentifier,
-                codeRequirementDigestSHA256:
-                gatewayCodeIdentity.designatedRequirementDigestSHA256,
+                owningBundleIdentifier: gatewayCodeIdentity.signingIdentifier,
+                codeRequirementDigestSHA256: gatewayCodeIdentity.designatedRequirementDigestSHA256,
                 teamIdentifier: gatewayCodeIdentity.teamIdentifier,
-                gatewayRegistrationDigestSHA256:
-                ProviderHandoffGatewayKeyEnrollmentContextV1
+                gatewayRegistrationDigestSHA256: ProviderHandoffGatewayKeyEnrollmentContextV1
                     .registrationDigest(codeIdentity: gatewayCodeIdentity),
                 enrolledAtUnixSeconds: now,
                 notBeforeUnixSeconds: now,
@@ -249,8 +242,7 @@ public enum ContainerEngineServiceRunner {
             try ProviderHandoffProviderKeyControlCodec
                 .encodeSnapshotRequest(
                     ProviderHandoffProviderKeySnapshotRequestV1(
-                        expectedProviderFingerprint:
-                        descriptor.fingerprint.digest,
+                        expectedProviderFingerprint: descriptor.fingerprint.digest,
                         expectedStateRootUUID: expectedRoot
                     )
                 )
