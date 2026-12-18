@@ -574,11 +574,9 @@ public struct ProviderHandoffProviderKeyStore: Sendable {
                 provenance: ProviderHandoffPublicKeyProvenanceV1(
                     enrollmentID: UUID().uuidString.lowercased(),
                     owningBundleIdentifier: context.owningBundleIdentifier,
-                    codeRequirementDigestSHA256:
-                    context.codeRequirementDigestSHA256,
+                    codeRequirementDigestSHA256: context.codeRequirementDigestSHA256,
                     teamIdentifier: context.teamIdentifier,
-                    providerRegistrationDigestSHA256:
-                    context.providerRegistrationDigestSHA256,
+                    providerRegistrationDigestSHA256: context.providerRegistrationDigestSHA256,
                     enrolledAtUnixSeconds: context.enrolledAtUnixSeconds,
                     enrollmentProofSignature: nil
                 ),

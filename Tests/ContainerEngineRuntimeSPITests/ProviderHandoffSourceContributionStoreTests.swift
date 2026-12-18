@@ -62,8 +62,7 @@ struct ProviderHandoffSourceContributionStoreTests {
                         sourceStateRootUUID: sourceRoot,
                         recordKind: "logging.handoff.test",
                         schemaVersion: 1,
-                        canonicalRecordBytes:
-                        ProviderHandoffCanonicalCBOR.encode(
+                        canonicalRecordBytes: ProviderHandoffCanonicalCBOR.encode(
                             .map([.init("schemaVersion", .unsigned(1))])
                         )
                     )
@@ -154,12 +153,9 @@ struct ProviderHandoffSourceContributionStoreTests {
                 part: part,
                 sourceObjectRecord: ProviderHandoffBundleObjectRecordV1(
                     bundleObjectID: payload.descriptor.bundleObjectID,
-                    transportByteLength:
-                    payload.descriptor.transportByteLength,
-                    transportDigestSHA256:
-                    payload.descriptor.transportDigestSHA256,
-                    receivedByteCount:
-                    payload.descriptor.transportByteLength,
+                    transportByteLength: payload.descriptor.transportByteLength,
+                    transportDigestSHA256: payload.descriptor.transportDigestSHA256,
+                    receivedByteCount: payload.descriptor.transportByteLength,
                     objectRevision: 3,
                     state: .verified
                 )
@@ -175,14 +171,12 @@ struct ProviderHandoffSourceContributionStoreTests {
         let expected = StateRootHeaderV1(
             stateRootUUID: root,
             authorityLineageUUID: lineage,
-            stagedAuthorityLineageUUID:
-            role == .destination ? lineage : nil,
+            stagedAuthorityLineageUUID: role == .destination ? lineage : nil,
             currentDataSchemaVersion: 1,
             minimumWriterSchemaVersion: 1,
             writerEpoch: 2,
             selectedProviderFingerprint: nil,
-            handoffState:
-            role == .source ? .sourceQuiesced : .destinationStaged,
+            handoffState: role == .source ? .sourceQuiesced : .destinationStaged,
             activeHandoffTokenID: "token-1",
             handoffChainHeadDigest: nil,
             lineageDigestKeyVersion: 3

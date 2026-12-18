@@ -43,8 +43,7 @@ struct ProviderHandoffPartStagingStoreTests {
                 manifestDigest: String(repeating: "b", count: 64),
                 partKind: record.partKind,
                 bundleObjectID: record.bundleObjectID,
-                payloadDescriptorDigestSHA256:
-                record.payloadDescriptorDigestSHA256
+                payloadDescriptorDigestSHA256: record.payloadDescriptorDigestSHA256
             )
             #expect(
                 throws: ProviderHandoffPartStagingStoreError.duplicateRecord

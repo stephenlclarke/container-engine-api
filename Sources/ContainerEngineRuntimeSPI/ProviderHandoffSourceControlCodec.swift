@@ -55,8 +55,7 @@ public struct ProviderHandoffPartExportRequestV1:
         destinationPreCommitExpectation: ProviderHandoffHeaderExpectationV1,
         destinationPayloadEncryptionKey: ProviderHandoffTrustKeyV1,
         destinationLineageKeyEncryptionKey: ProviderHandoffTrustKeyV1,
-        destinationKeyPossessionProofs:
-        [ProviderHandoffDestinationKeyPossessionProofV1],
+        destinationKeyPossessionProofs: [ProviderHandoffDestinationKeyPossessionProofV1],
         resultingAuthorityLineageUUID: String,
         resultingLineageDigestKeyVersion: UInt64,
         selectedResourceIDs: [String]
@@ -139,8 +138,7 @@ public struct ProviderHandoffSourceContributionV1:
         destinationKeyPossessionProofDigestsSHA256: [String],
         resultingAuthorityLineageUUID: String,
         resultingLineageDigestKeyVersion: UInt64,
-        destinationSealedLineageKeyEnvelope:
-        DestinationSealedLineageKeyEnvelopeV1,
+        destinationSealedLineageKeyEnvelope: DestinationSealedLineageKeyEnvelopeV1,
         part: ProviderHandoffPartV1,
         sourceObjectRecord: ProviderHandoffBundleObjectRecordV1,
         contributionDigestSHA256: String = ""

@@ -53,7 +53,7 @@ struct ContainerResourceIntentV2Tests {
     }
 
     @Test
-    func `engine API projection rejects a caller-selected path`() throws {
+    func `engine API projection rejects a caller-selected path`() {
         #expect(throws: ContainerResourceIntentError.self) {
             try InboundUnixSocketIntentV1(
                 kind: .engineAPI,

@@ -182,8 +182,7 @@ public struct ProviderHandoffSourceContributionStore: Sendable {
         defer { Darwin.close(descriptor) }
         let status = try validateFile(
             descriptor,
-            maximumSize:
-            ContainerEngineProviderControlMetadataLimits.maximumBodyBytes
+            maximumSize: ContainerEngineProviderControlMetadataLimits.maximumBodyBytes
         )
         let bytes = try readAll(descriptor, count: Int(status.st_size))
         let value = try ProviderHandoffSourceControlCodec

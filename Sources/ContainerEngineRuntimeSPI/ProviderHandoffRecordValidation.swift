@@ -492,8 +492,7 @@ public enum ProviderHandoffRecordValidator {
                 role: expectation.role,
                 stateRootUUID: expectation.stateRootUUID,
                 postCommitHeader: header,
-                postCommitHeaderDigestSHA256:
-                ProviderHandoffProjections
+                postCommitHeaderDigestSHA256: ProviderHandoffProjections
                     .stateRootHeaderDigest(header),
                 postCommitRevisionVector: vector
             )

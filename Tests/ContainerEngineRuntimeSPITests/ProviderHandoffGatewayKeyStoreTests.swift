@@ -10,8 +10,10 @@ import Testing
 var hostedKeychainTestsEnabled: Bool {
     ProcessInfo.processInfo.environment["GITHUB_ACTIONS"] == "true"
         && ProcessInfo.processInfo.environment["RUNNER_ENVIRONMENT"] == "github-hosted"
-        && !FileManager.default.fileExists(atPath: FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent(".config/container-stack/pause-host-tests").path)
+        && !FileManager.default.fileExists(
+            atPath: FileManager.default.homeDirectoryForCurrentUser
+                .appendingPathComponent(".config/container-stack/pause-host-tests").path
+        )
 }
 
 @Suite("Provider handoff gateway key store", .serialized, .enabled(if: hostedKeychainTestsEnabled))
@@ -42,11 +44,9 @@ struct ProviderHandoffGatewayKeyStoreTests {
         )
         let gatewayContext = try ProviderHandoffGatewayKeyEnrollmentContextV1(
             owningBundleIdentifier: codeIdentity.signingIdentifier,
-            codeRequirementDigestSHA256:
-            codeIdentity.designatedRequirementDigestSHA256,
+            codeRequirementDigestSHA256: codeIdentity.designatedRequirementDigestSHA256,
             teamIdentifier: codeIdentity.teamIdentifier,
-            gatewayRegistrationDigestSHA256:
-            ProviderHandoffGatewayKeyEnrollmentContextV1
+            gatewayRegistrationDigestSHA256: ProviderHandoffGatewayKeyEnrollmentContextV1
                 .registrationDigest(codeIdentity: codeIdentity),
             enrolledAtUnixSeconds: 100,
             notBeforeUnixSeconds: 100,

@@ -132,8 +132,7 @@ public struct ProviderHandoffGatewayIdentityV1: Sendable {
         bootstrap = ProviderHandoffPinnedBootstrapKeyV1(
             keyID: bootstrapKey.keyID,
             rawPublicKey: bootstrapKey.rawPublicKey,
-            codeRequirementDigestSHA256:
-            context.codeRequirementDigestSHA256
+            codeRequirementDigestSHA256: context.codeRequirementDigestSHA256
         )
     }
 
@@ -439,11 +438,9 @@ public struct ProviderHandoffGatewayKeyStore: Sendable {
                 provenance: ProviderHandoffPublicKeyProvenanceV1(
                     enrollmentID: UUID().uuidString.lowercased(),
                     owningBundleIdentifier: context.owningBundleIdentifier,
-                    codeRequirementDigestSHA256:
-                    context.codeRequirementDigestSHA256,
+                    codeRequirementDigestSHA256: context.codeRequirementDigestSHA256,
                     teamIdentifier: context.teamIdentifier,
-                    providerRegistrationDigestSHA256:
-                    context.gatewayRegistrationDigestSHA256,
+                    providerRegistrationDigestSHA256: context.gatewayRegistrationDigestSHA256,
                     enrolledAtUnixSeconds: context.enrolledAtUnixSeconds,
                     enrollmentProofSignature: nil
                 ),

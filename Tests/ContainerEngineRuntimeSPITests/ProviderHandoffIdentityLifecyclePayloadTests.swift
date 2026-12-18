@@ -71,8 +71,7 @@ struct ProviderHandoffIdentityLifecyclePayloadTests {
             "sha256:" + String(repeating: "e", count: 64)
 
         #expect(
-            throws:
-            ProviderHandoffIdentityLifecyclePayloadError
+            throws: ProviderHandoffIdentityLifecyclePayloadError
                 .inconsistentProviderFingerprint(
                     second.lifecycle.containerID
                 )
@@ -228,15 +227,13 @@ struct ProviderHandoffIdentityLifecyclePayloadTests {
         container.pendingOperationIDs = [
             String(
                 repeating: "x",
-                count:
-                ProviderHandoffPayloadPackageFileDecoder
+                count: ProviderHandoffPayloadPackageFileDecoder
                     .maximumCanonicalRecordBytes
             )
         ]
 
         #expect(
-            throws:
-            ProviderHandoffIdentityLifecyclePayloadError
+            throws: ProviderHandoffIdentityLifecyclePayloadError
                 .recordTooLarge(identifier)
         ) {
             try ProviderHandoffIdentityLifecyclePayloadCodec.package(
@@ -259,10 +256,8 @@ struct ProviderHandoffIdentityLifecyclePayloadTests {
                 ProviderHandoffPayloadPackageEntryV1(
                     entryID: container.lifecycle.containerID,
                     sourceStateRootUUID: "b87e85df-8b88-49d9-811f-cf0fc2652879",
-                    recordKind:
-                    ProviderHandoffIdentityLifecyclePayloadCodec.recordKind,
-                    schemaVersion:
-                    ProviderHandoffIdentityLifecycleContainerV1.schemaVersion,
+                    recordKind: ProviderHandoffIdentityLifecyclePayloadCodec.recordKind,
+                    schemaVersion: ProviderHandoffIdentityLifecycleContainerV1.schemaVersion,
                     canonicalRecordBytes: json
                 )
             ]
@@ -320,7 +315,7 @@ struct ProviderHandoffIdentityLifecyclePayloadTests {
     }
 
     @Test
-    func `duplicate mutable names are rejected`() throws {
+    func `duplicate mutable names are rejected`() {
         let first = fixture(id: String(repeating: "a", count: 64), name: "api")
         let second = fixture(id: String(repeating: "b", count: 64), name: "api")
 
@@ -333,15 +328,14 @@ struct ProviderHandoffIdentityLifecyclePayloadTests {
     }
 
     @Test
-    func `event sequences are unique across the authority package`() throws {
+    func `event sequences are unique across the authority package`() {
         let firstID = String(repeating: "a", count: 64)
         let secondID = String(repeating: "b", count: 64)
         let first = fixture(id: firstID, name: "api", sequence: 7)
         let second = fixture(id: secondID, name: "worker", sequence: 7)
 
         #expect(
-            throws:
-            ProviderHandoffIdentityLifecyclePayloadError
+            throws: ProviderHandoffIdentityLifecyclePayloadError
                 .invalidEventSequence(secondID)
         ) {
             try ProviderHandoffIdentityLifecyclePayloadCodec.package(
@@ -373,27 +367,24 @@ struct ProviderHandoffIdentityLifecyclePayloadTests {
 
         for container in [regressingRevision, regressingGeneration] {
             #expect(
-                throws:
-                ProviderHandoffIdentityLifecyclePayloadError
+                throws: ProviderHandoffIdentityLifecyclePayloadError
                     .invalidEventSequence(identifier)
             ) {
                 try ProviderHandoffIdentityLifecyclePayloadCodec.package(
                     containers: [container],
-                    sourceStateRootUUID:
-                    "b87e85df-8b88-49d9-811f-cf0fc2652879"
+                    sourceStateRootUUID: "b87e85df-8b88-49d9-811f-cf0fc2652879"
                 )
             }
         }
     }
 
     @Test
-    func `container IDs require lowercase ASCII hexadecimal bytes`() throws {
+    func `container IDs require lowercase ASCII hexadecimal bytes`() {
         let identifier = String(repeating: "ａ", count: 64)
         let container = fixture(id: identifier, name: "api")
 
         #expect(
-            throws:
-            ProviderHandoffIdentityLifecyclePayloadError
+            throws: ProviderHandoffIdentityLifecyclePayloadError
                 .invalidContainer(identifier)
         ) {
             try ProviderHandoffIdentityLifecyclePayloadCodec.package(

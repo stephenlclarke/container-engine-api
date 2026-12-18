@@ -301,8 +301,7 @@ struct ContainerEngineServiceTests {
                     status: .native
                 ),
                 ContainerEngineProviderCapability(
-                    identifier:
-                    "engine.handoff.provider-key-enrollment.v1",
+                    identifier: "engine.handoff.provider-key-enrollment.v1",
                     status: .native
                 )
             ]
@@ -321,8 +320,7 @@ struct ContainerEngineServiceTests {
                 providerFingerprint: fingerprint.digest,
                 stateRootUUID: stateRootUUID.uuidString.lowercased(),
                 owningBundleIdentifier: codeIdentity.signingIdentifier,
-                codeRequirementDigestSHA256:
-                codeIdentity.designatedRequirementDigestSHA256,
+                codeRequirementDigestSHA256: codeIdentity.designatedRequirementDigestSHA256,
                 teamIdentifier: codeIdentity.teamIdentifier,
                 providerRegistrationDigestSHA256: String(
                     fingerprint.digest.dropFirst("sha256:".count)
@@ -335,8 +333,7 @@ struct ContainerEngineServiceTests {
         let providerSocket = root.appendingPathComponent("provider.sock").path
         let provider = try ContainerEngineProviderSessionServer(
             responder: HealthProviderResponder(),
-            handoffControlResponder:
-            ContainerEngineProviderIdentityControlResponder(
+            handoffControlResponder: ContainerEngineProviderIdentityControlResponder(
                 identity: providerIdentity
             ),
             socketPath: providerSocket,
@@ -375,14 +372,11 @@ struct ContainerEngineServiceTests {
                         .registrationDigest(codeIdentity: codeIdentity)
                 let gatewayContext =
                     ProviderHandoffGatewayKeyEnrollmentContextV1(
-                        owningBundleIdentifier:
-                        codeIdentity.signingIdentifier,
-                        codeRequirementDigestSHA256:
-                        codeIdentity
+                        owningBundleIdentifier: codeIdentity.signingIdentifier,
+                        codeRequirementDigestSHA256: codeIdentity
                             .designatedRequirementDigestSHA256,
                         teamIdentifier: codeIdentity.teamIdentifier,
-                        gatewayRegistrationDigestSHA256:
-                        gatewayRegistrationDigest,
+                        gatewayRegistrationDigestSHA256: gatewayRegistrationDigest,
                         enrolledAtUnixSeconds: 100,
                         notBeforeUnixSeconds: 100,
                         notAfterUnixSeconds: UInt64.max

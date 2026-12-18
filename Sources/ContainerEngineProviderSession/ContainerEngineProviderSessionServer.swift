@@ -23,8 +23,7 @@ public final class ContainerEngineProviderSessionServer: @unchecked Sendable {
 
     public init(
         responder: any DockerHTTPResponder,
-        handoffControlResponder:
-        (any ContainerEngineProviderHandoffControlResponder)? = nil,
+        handoffControlResponder: (any ContainerEngineProviderHandoffControlResponder)? = nil,
         socketPath: String,
         declaration: ContainerEngineProviderDeclaration,
         stateRootUUID: UUID
@@ -167,14 +166,12 @@ public final class ContainerEngineProviderSessionServer: @unchecked Sendable {
                     request,
                     body: readRequestBody(
                         on: connection,
-                        maximumBytes:
-                        ContainerEngineProviderHandoffControlRequestV1
+                        maximumBytes: ContainerEngineProviderHandoffControlRequestV1
                             .maximumBodyBytes
                     ),
                     context: ContainerEngineProviderHandoffControlContextV1(
                         providerFingerprint: fingerprint,
-                        authenticatedGatewayCodeIdentity:
-                        claimedGatewayIdentity
+                        authenticatedGatewayCodeIdentity: claimedGatewayIdentity
                     ),
                     on: connection
                 )
