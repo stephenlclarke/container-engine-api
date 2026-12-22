@@ -77,8 +77,7 @@ public struct ContainerEngineProviderSourceHandoffResponder:
             }
             return UInt64(value.rounded(.down))
         },
-        downstream:
-        (any ContainerEngineProviderHandoffControlResponder)? = nil
+        downstream: (any ContainerEngineProviderHandoffControlResponder)? = nil
     ) throws {
         let orderedCapabilities = requiredCapabilities.sorted {
             $0.utf8.lexicographicallyPrecedes($1.utf8)
@@ -134,8 +133,7 @@ public struct ContainerEngineProviderSourceHandoffResponder:
             }
             return UInt64(value.rounded(.down))
         },
-        downstream:
-        (any ContainerEngineProviderHandoffControlResponder)? = nil
+        downstream: (any ContainerEngineProviderHandoffControlResponder)? = nil
     ) throws {
         let orderedCapabilities = requiredCapabilities.sorted {
             $0.utf8.lexicographicallyPrecedes($1.utf8)
@@ -177,8 +175,7 @@ public struct ContainerEngineProviderSourceHandoffResponder:
         lineageKeyStore: ProviderHandoffLineageKeyStore,
         trustRegistryStore: ProviderHandoffTrustRegistryStore,
         providerIdentity: ProviderHandoffProviderIdentityV1,
-        exportPackageSourceToDirectory:
-        @escaping ExportPackageSourceToDirectory,
+        exportPackageSourceToDirectory: @escaping ExportPackageSourceToDirectory,
         nowUnixSeconds: @escaping @Sendable () throws -> UInt64 = {
             let value = Date().timeIntervalSince1970
             guard
@@ -190,8 +187,7 @@ public struct ContainerEngineProviderSourceHandoffResponder:
             }
             return UInt64(value.rounded(.down))
         },
-        downstream:
-        (any ContainerEngineProviderHandoffControlResponder)? = nil
+        downstream: (any ContainerEngineProviderHandoffControlResponder)? = nil
     ) throws {
         let orderedCapabilities = requiredCapabilities.sorted {
             $0.utf8.lexicographicallyPrecedes($1.utf8)
@@ -235,8 +231,7 @@ public struct ContainerEngineProviderSourceHandoffResponder:
                 return Self.failure(
                     requestID: request.requestID,
                     disposition: .rejected,
-                    message:
-                    "selected provider does not implement this handoff operation"
+                    message: "selected provider does not implement this handoff operation"
                 )
             }
             return await downstream.respond(
@@ -258,11 +253,9 @@ public struct ContainerEngineProviderSourceHandoffResponder:
                 )
                 return try Self.completed(
                     requestID: request.requestID,
-                    body:
-                    ProviderHandoffSourceControlCodec
+                    body: ProviderHandoffSourceControlCodec
                         .encodeContribution(contribution),
-                    mediaType:
-                    ProviderHandoffSourceControlCodec.contributionMediaType
+                    mediaType: ProviderHandoffSourceControlCodec.contributionMediaType
                 )
             case .sourceSignManifest:
                 try Self.requireMediaType(
@@ -275,11 +268,9 @@ public struct ContainerEngineProviderSourceHandoffResponder:
                 )
                 return try Self.completed(
                     requestID: request.requestID,
-                    body:
-                    ProviderHandoffSourceControlCodec
+                    body: ProviderHandoffSourceControlCodec
                         .encodeSignReceipt(receipt),
-                    mediaType:
-                    ProviderHandoffSourceControlCodec.signReceiptMediaType
+                    mediaType: ProviderHandoffSourceControlCodec.signReceiptMediaType
                 )
             case .destinationKeyPossession, .destinationKeySnapshot,
                  .objectAppend, .objectDeclare, .objectRead, .objectVerify,
@@ -350,13 +341,10 @@ public struct ContainerEngineProviderSourceHandoffResponder:
             manifestID: request.manifestID,
             sourceOrder: [request.sourceStateRootUUID],
             lineageKeys: [lineageKey],
-            destinationProviderFingerprint:
-            request.destinationProviderFingerprint,
+            destinationProviderFingerprint: request.destinationProviderFingerprint,
             destinationStateRootUUID: request.destinationStateRootUUID,
-            destinationKeyID:
-            request.destinationPayloadEncryptionKey.keyID,
-            destinationPublicKey:
-            request.destinationPayloadEncryptionKey.rawPublicKey,
+            destinationKeyID: request.destinationPayloadEncryptionKey.keyID,
+            destinationPublicKey: request.destinationPayloadEncryptionKey.rawPublicKey,
             nonce: Self.derivedBytes(
                 domain: "provider-part-payload-nonce-v1",
                 requestDigest: requestDigest,
@@ -381,13 +369,10 @@ public struct ContainerEngineProviderSourceHandoffResponder:
             envelopeID: "lineage:\(request.sourceStateRootUUID)",
             tokenID: request.tokenID,
             manifestID: request.manifestID,
-            destinationProviderFingerprint:
-            request.destinationProviderFingerprint,
+            destinationProviderFingerprint: request.destinationProviderFingerprint,
             destinationStateRootUUID: request.destinationStateRootUUID,
-            destinationKeyID:
-            request.destinationLineageKeyEncryptionKey.keyID,
-            destinationPublicKey:
-            request.destinationLineageKeyEncryptionKey.rawPublicKey,
+            destinationKeyID: request.destinationLineageKeyEncryptionKey.keyID,
+            destinationPublicKey: request.destinationLineageKeyEncryptionKey.rawPublicKey,
             nonce: Self.derivedBytes(
                 domain: "provider-lineage-nonce-v1",
                 requestDigest: requestDigest,
@@ -419,26 +404,17 @@ public struct ContainerEngineProviderSourceHandoffResponder:
                         manifestID: request.manifestID,
                         trustRegistryRevision: request.trustRegistryRevision,
                         exportRequestDigestSHA256: requestDigest,
-                        sourceProviderFingerprint:
-                        request.sourceProviderFingerprint,
+                        sourceProviderFingerprint: request.sourceProviderFingerprint,
                         sourceStateRootUUID: request.sourceStateRootUUID,
                         authorityLineageUUID: request.authorityLineageUUID,
-                        lineageDigestKeyVersion:
-                        request.lineageDigestKeyVersion,
-                        sourcePreCommitExpectation:
-                        request.sourcePreCommitExpectation,
-                        destinationProviderFingerprint:
-                        request.destinationProviderFingerprint,
-                        destinationStateRootUUID:
-                        request.destinationStateRootUUID,
-                        destinationPreCommitExpectation:
-                        request.destinationPreCommitExpectation,
-                        destinationKeyPossessionProofDigestsSHA256:
-                        validated.proofDigests,
-                        resultingAuthorityLineageUUID:
-                        request.resultingAuthorityLineageUUID,
-                        resultingLineageDigestKeyVersion:
-                        request.resultingLineageDigestKeyVersion,
+                        lineageDigestKeyVersion: request.lineageDigestKeyVersion,
+                        sourcePreCommitExpectation: request.sourcePreCommitExpectation,
+                        destinationProviderFingerprint: request.destinationProviderFingerprint,
+                        destinationStateRootUUID: request.destinationStateRootUUID,
+                        destinationPreCommitExpectation: request.destinationPreCommitExpectation,
+                        destinationKeyPossessionProofDigestsSHA256: validated.proofDigests,
+                        resultingAuthorityLineageUUID: request.resultingAuthorityLineageUUID,
+                        resultingLineageDigestKeyVersion: request.resultingLineageDigestKeyVersion,
                         destinationSealedLineageKeyEnvelope: lineageEnvelope,
                         part: part,
                         sourceObjectRecord: objectRecord
@@ -509,8 +485,7 @@ public struct ContainerEngineProviderSourceHandoffResponder:
                 identifier: signingKey.keyID,
                 purpose: .sourceManifestSigning,
                 role: .sourceProvider,
-                providerFingerprint:
-                providerIdentity.context.providerFingerprint,
+                providerFingerprint: providerIdentity.context.providerFingerprint,
                 stateRootUUID: providerIdentity.context.stateRootUUID,
                 atUnixSeconds: now
             ) == signingKey
@@ -531,8 +506,7 @@ public struct ContainerEngineProviderSourceHandoffResponder:
             tokenID: manifest.tokenID,
             manifestID: manifest.manifestID,
             sourceStateRootUUID: contribution.sourceStateRootUUID,
-            contributionDigestSHA256:
-            contribution.contributionDigestSHA256,
+            contributionDigestSHA256: contribution.contributionDigestSHA256,
             sourceProjectionDigestSHA256: digest,
             sourceSignature: signature
         )
@@ -567,8 +541,7 @@ public struct ContainerEngineProviderSourceHandoffResponder:
                     identifier: key.keyID,
                     purpose: purpose,
                     role: .sourceProvider,
-                    providerFingerprint:
-                    providerIdentity.context.providerFingerprint,
+                    providerFingerprint: providerIdentity.context.providerFingerprint,
                     stateRootUUID: providerIdentity.context.stateRootUUID,
                     atUnixSeconds: now
                 ) == key
@@ -585,8 +558,7 @@ public struct ContainerEngineProviderSourceHandoffResponder:
                     identifier: key.keyID,
                     purpose: key.purpose,
                     role: .destinationProvider,
-                    providerFingerprint:
-                    request.destinationProviderFingerprint,
+                    providerFingerprint: request.destinationProviderFingerprint,
                     stateRootUUID: request.destinationStateRootUUID,
                     atUnixSeconds: now
                 ) == key
@@ -695,8 +667,7 @@ public struct ContainerEngineProviderSourceHandoffResponder:
             response: ContainerEngineProviderHandoffControlResponseV1(
                 validatedRequestID: requestID,
                 disposition: disposition,
-                bodyMediaType:
-                "application/vnd.io.github.stephenlclarke.container.handoff-error.v1+json",
+                bodyMediaType: "application/vnd.io.github.stephenlclarke.container.handoff-error.v1+json",
                 body: body,
                 validatedMessage: String(
                     decoding: message.utf8.prefix(1024),

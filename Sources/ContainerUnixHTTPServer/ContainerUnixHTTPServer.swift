@@ -1358,8 +1358,7 @@ private final class DockerHTTPHandler:
                 NIOWebSocketFrameAggregator(
                     minNonFinalFragmentSize: 1,
                     maxAccumulatedFrameCount: 1024,
-                    maxAccumulatedFrameSize:
-                    DockerWebSocketStreamHandler.maximumMessageBytes
+                    maxAccumulatedFrameSize: DockerWebSocketStreamHandler.maximumMessageBytes
                 )
             )
             try pipeline.syncOperations.addHandler(handler)

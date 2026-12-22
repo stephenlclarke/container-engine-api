@@ -397,13 +397,11 @@ struct ProviderHandoffSecurityTests {
             role: role,
             stateRootUUID: root,
             expectedHeader: expected,
-            expectedHeaderDigestSHA256:
-            ProviderHandoffProjections
+            expectedHeaderDigestSHA256: ProviderHandoffProjections
                 .stateRootHeaderDigest(expected),
             preCommitRevisionVector: preCommit,
             abortHeader: abort,
-            abortHeaderDigestSHA256:
-            ProviderHandoffProjections
+            abortHeaderDigestSHA256: ProviderHandoffProjections
                 .stateRootHeaderDigest(abort),
             abortRevisionVector: abortVector
         )

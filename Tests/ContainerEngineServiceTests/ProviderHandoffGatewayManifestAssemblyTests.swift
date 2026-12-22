@@ -14,8 +14,10 @@ import Testing
 var hostedKeychainTestsEnabled: Bool {
     ProcessInfo.processInfo.environment["GITHUB_ACTIONS"] == "true"
         && ProcessInfo.processInfo.environment["RUNNER_ENVIRONMENT"] == "github-hosted"
-        && !FileManager.default.fileExists(atPath: FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent(".config/container-stack/pause-host-tests").path)
+        && !FileManager.default.fileExists(
+            atPath: FileManager.default.homeDirectoryForCurrentUser
+                .appendingPathComponent(".config/container-stack/pause-host-tests").path
+        )
 }
 
 @Suite("Provider handoff gateway manifest assembly", .serialized, .enabled(if: hostedKeychainTestsEnabled))
@@ -45,8 +47,7 @@ struct ProviderHandoffGatewayManifestAssemblyTests {
             tokenID: Self.tokenID,
             tokenRevision: 1,
             orderedSourceStateRootUUIDs: [Self.sourceRoot],
-            destinationProviderFingerprint:
-            fixture.destinationEndpoint.fingerprint.digest,
+            destinationProviderFingerprint: fixture.destinationEndpoint.fingerprint.digest,
             destinationStateRootUUID: Self.destinationRoot,
             trustRegistryRevision: 1,
             resultingAuthorityLineageUUID: Self.resultingLineage,
@@ -71,8 +72,7 @@ struct ProviderHandoffGatewayManifestAssemblyTests {
                 possessionProofStore: ProviderHandoffPossessionProofStore(
                     root: fixture.root.appendingPathComponent("proofs")
                 ),
-                transactionSecretStore:
-                ProviderHandoffGatewayTransactionSecretStore(
+                transactionSecretStore: ProviderHandoffGatewayTransactionSecretStore(
                     service: fixture.secretService
                 ),
                 nowUnixSeconds: { Self.useTime }
@@ -157,8 +157,7 @@ struct ProviderHandoffGatewayManifestAssemblyTests {
             tokenID: Self.tokenID,
             tokenRevision: 1,
             orderedSourceStateRootUUIDs: [Self.sourceRoot],
-            destinationProviderFingerprint:
-            fixture.destinationEndpoint.fingerprint.digest,
+            destinationProviderFingerprint: fixture.destinationEndpoint.fingerprint.digest,
             destinationStateRootUUID: Self.destinationRoot,
             trustRegistryRevision: 1,
             resultingAuthorityLineageUUID: Self.resultingLineage,
@@ -183,8 +182,7 @@ struct ProviderHandoffGatewayManifestAssemblyTests {
                 possessionProofStore: ProviderHandoffPossessionProofStore(
                     root: fixture.root.appendingPathComponent("source-proof")
                 ),
-                transactionSecretStore:
-                ProviderHandoffGatewayTransactionSecretStore(
+                transactionSecretStore: ProviderHandoffGatewayTransactionSecretStore(
                     service: fixture.secretService
                 ),
                 nowUnixSeconds: { Self.useTime }
@@ -246,20 +244,16 @@ struct ProviderHandoffGatewayManifestAssemblyTests {
             tokenID: Self.tokenID,
             manifestID: Self.manifestID,
             trustRegistryRevision: 1,
-            sourceProviderFingerprint:
-            fixture.sourceEndpoint.fingerprint.digest,
+            sourceProviderFingerprint: fixture.sourceEndpoint.fingerprint.digest,
             sourceStateRootUUID: Self.sourceRoot,
             authorityLineageUUID: Self.sourceLineage,
             lineageDigestKeyVersion: 1,
             sourcePreCommitExpectation: expectations[0],
-            destinationProviderFingerprint:
-            fixture.destinationEndpoint.fingerprint.digest,
+            destinationProviderFingerprint: fixture.destinationEndpoint.fingerprint.digest,
             destinationStateRootUUID: Self.destinationRoot,
             destinationPreCommitExpectation: expectations[1],
-            destinationPayloadEncryptionKey:
-            possession.payloadEncryptionKey,
-            destinationLineageKeyEncryptionKey:
-            possession.lineageEncryptionKey,
+            destinationPayloadEncryptionKey: possession.payloadEncryptionKey,
+            destinationLineageKeyEncryptionKey: possession.lineageEncryptionKey,
             destinationKeyPossessionProofs: possession.proofs,
             resultingAuthorityLineageUUID: Self.resultingLineage,
             resultingLineageDigestKeyVersion: 2,
@@ -271,8 +265,7 @@ struct ProviderHandoffGatewayManifestAssemblyTests {
         let control = try ContainerEngineProviderHandoffControlRequestV1(
             requestID: "source-export-logging",
             operation: .partExport,
-            bodyMediaType:
-            ProviderHandoffSourceControlCodec.exportRequestMediaType,
+            bodyMediaType: ProviderHandoffSourceControlCodec.exportRequestMediaType,
             body: body
         )
         let context = ContainerEngineProviderHandoffControlContextV1(
@@ -280,8 +273,7 @@ struct ProviderHandoffGatewayManifestAssemblyTests {
             authenticatedGatewayCodeIdentity: ProviderHandoffCodeIdentityV1(
                 signingIdentifier: "gateway-test",
                 teamIdentifier: nil,
-                designatedRequirementDigestSHA256:
-                fixture.gatewayIdentity.bootstrap
+                designatedRequirementDigestSHA256: fixture.gatewayIdentity.bootstrap
                     .codeRequirementDigestSHA256
             )
         )
@@ -350,12 +342,10 @@ struct ProviderHandoffGatewayManifestAssemblyTests {
             envelopeID: "lineage:\(sourceRoot)",
             tokenID: tokenID,
             manifestID: manifestID,
-            destinationProviderFingerprint:
-            fixture.destinationEndpoint.fingerprint.digest,
+            destinationProviderFingerprint: fixture.destinationEndpoint.fingerprint.digest,
             destinationStateRootUUID: destinationRoot,
             destinationKeyID: possession.lineageEncryptionKey.keyID,
-            destinationPublicKey:
-            possession.lineageEncryptionKey.rawPublicKey,
+            destinationPublicKey: possession.lineageEncryptionKey.rawPublicKey,
             nonce: Data(repeating: 0x31, count: 24),
             trustRegistryRevision: 1,
             ephemeralPrivateKey: Data(repeating: 0x32, count: 32)
@@ -372,8 +362,7 @@ struct ProviderHandoffGatewayManifestAssemblyTests {
                             sourceStateRootUUID: sourceRoot,
                             recordKind: "manifest-assembly-test",
                             schemaVersion: 1,
-                            canonicalRecordBytes:
-                            ProviderHandoffCanonicalCBOR.encode(
+                            canonicalRecordBytes: ProviderHandoffCanonicalCBOR.encode(
                                 .map([
                                     .init(
                                         "kind",
@@ -384,21 +373,17 @@ struct ProviderHandoffGatewayManifestAssemblyTests {
                         )
                     ]
                 ),
-                mediaType:
-                "application/vnd.io.github.stephenlclarke.container.handoff-test.v1+cbor",
+                mediaType: "application/vnd.io.github.stephenlclarke.container.handoff-test.v1+cbor",
                 tokenID: tokenID,
                 manifestID: manifestID,
                 sourceOrder: [sourceRoot],
                 lineageKeys: [lineageKey],
-                destinationProviderFingerprint:
-                fixture.destinationEndpoint.fingerprint.digest,
+                destinationProviderFingerprint: fixture.destinationEndpoint.fingerprint.digest,
                 destinationStateRootUUID: destinationRoot,
                 destinationKeyID: possession.payloadEncryptionKey.keyID,
-                destinationPublicKey:
-                possession.payloadEncryptionKey.rawPublicKey,
+                destinationPublicKey: possession.payloadEncryptionKey.rawPublicKey,
                 nonce: Data(repeating: UInt8(index + 1), count: 24),
-                ephemeralPrivateKey:
-                Data(repeating: UInt8(index + 33), count: 32)
+                ephemeralPrivateKey: Data(repeating: UInt8(index + 33), count: 32)
             )
             let part = ProviderHandoffPartV1(
                 kind: kind,
@@ -411,8 +396,7 @@ struct ProviderHandoffGatewayManifestAssemblyTests {
             let object = ProviderHandoffBundleObjectRecordV1(
                 bundleObjectID: payload.descriptor.bundleObjectID,
                 transportByteLength: payload.descriptor.transportByteLength,
-                transportDigestSHA256:
-                payload.descriptor.transportDigestSHA256,
+                transportDigestSHA256: payload.descriptor.transportDigestSHA256,
                 receivedByteCount: payload.descriptor.transportByteLength,
                 objectRevision: 2,
                 state: .verified
@@ -425,24 +409,19 @@ struct ProviderHandoffGatewayManifestAssemblyTests {
                             tokenID: tokenID,
                             manifestID: manifestID,
                             trustRegistryRevision: 1,
-                            exportRequestDigestSHA256:
-                            digest("export-\(kind.rawValue)"),
-                            sourceProviderFingerprint:
-                            fixture.sourceEndpoint.fingerprint.digest,
+                            exportRequestDigestSHA256: digest("export-\(kind.rawValue)"),
+                            sourceProviderFingerprint: fixture.sourceEndpoint.fingerprint.digest,
                             sourceStateRootUUID: sourceRoot,
                             authorityLineageUUID: sourceLineage,
                             lineageDigestKeyVersion: 1,
                             sourcePreCommitExpectation: expectations[0],
-                            destinationProviderFingerprint:
-                            fixture.destinationEndpoint.fingerprint.digest,
+                            destinationProviderFingerprint: fixture.destinationEndpoint.fingerprint.digest,
                             destinationStateRootUUID: destinationRoot,
                             destinationPreCommitExpectation: expectations[1],
-                            destinationKeyPossessionProofDigestsSHA256:
-                            proofDigests,
+                            destinationKeyPossessionProofDigestsSHA256: proofDigests,
                             resultingAuthorityLineageUUID: resultingLineage,
                             resultingLineageDigestKeyVersion: 2,
-                            destinationSealedLineageKeyEnvelope:
-                            lineageEnvelope,
+                            destinationSealedLineageKeyEnvelope: lineageEnvelope,
                             part: part,
                             sourceObjectRecord: object
                         )
@@ -539,13 +518,11 @@ struct ProviderHandoffGatewayManifestAssemblyTests {
             role: role,
             stateRootUUID: root,
             expectedHeader: expected,
-            expectedHeaderDigestSHA256:
-            ProviderHandoffProjections
+            expectedHeaderDigestSHA256: ProviderHandoffProjections
                 .stateRootHeaderDigest(expected),
             preCommitRevisionVector: expectedVector,
             abortHeader: aborted,
-            abortHeaderDigestSHA256:
-            ProviderHandoffProjections
+            abortHeaderDigestSHA256: ProviderHandoffProjections
                 .stateRootHeaderDigest(aborted),
             abortRevisionVector: abortVector
         )
@@ -593,8 +570,7 @@ struct ProviderHandoffGatewayManifestAssemblyTests {
             let codeIdentity = ProviderHandoffCodeIdentityV1(
                 signingIdentifier: "container-engine-manifest-tests",
                 teamIdentifier: "TESTTEAM",
-                designatedRequirementDigestSHA256:
-                String(repeating: "c", count: 64)
+                designatedRequirementDigestSHA256: String(repeating: "c", count: 64)
             )
             gatewayIdentity = try ProviderHandoffGatewayKeyStore(
                 service: gatewayService,
@@ -602,11 +578,9 @@ struct ProviderHandoffGatewayManifestAssemblyTests {
             ).loadOrCreate(
                 context: ProviderHandoffGatewayKeyEnrollmentContextV1(
                     owningBundleIdentifier: codeIdentity.signingIdentifier,
-                    codeRequirementDigestSHA256:
-                    codeIdentity.designatedRequirementDigestSHA256,
+                    codeRequirementDigestSHA256: codeIdentity.designatedRequirementDigestSHA256,
                     teamIdentifier: codeIdentity.teamIdentifier,
-                    gatewayRegistrationDigestSHA256:
-                    ProviderHandoffGatewayKeyEnrollmentContextV1
+                    gatewayRegistrationDigestSHA256: ProviderHandoffGatewayKeyEnrollmentContextV1
                         .registrationDigest(codeIdentity: codeIdentity),
                     enrolledAtUnixSeconds: 100,
                     notBeforeUnixSeconds: 100,
@@ -624,8 +598,7 @@ struct ProviderHandoffGatewayManifestAssemblyTests {
                 account: "destination"
             )
             let registry = try gatewayIdentity.makeTrustRegistry(
-                providerKeys:
-                sourceIdentity.trustKeys
+                providerKeys: sourceIdentity.trustKeys
                     + destinationIdentity.trustKeys,
                 registryRevision: 1,
                 issuedAtUnixSeconds: 100
@@ -643,29 +616,23 @@ struct ProviderHandoffGatewayManifestAssemblyTests {
             )
             _ = try gatewayStore.loadOrCreate(
                 initial: ProviderHandoffGatewayStateMachine.initialState(
-                    providerSelection:
-                    ProviderHandoffProviderSelectionRecordV1(
+                    providerSelection: ProviderHandoffProviderSelectionRecordV1(
                         selectionRevision: 1,
-                        selectedProviderFingerprint:
-                        sourceEndpoint.fingerprint.digest,
+                        selectedProviderFingerprint: sourceEndpoint.fingerprint.digest,
                         selectedStateRootUUID: sourceRoot,
-                        providerRegistrationDigestSHA256:
-                        String(
+                        providerRegistrationDigestSHA256: String(
                             sourceEndpoint.fingerprint.digest
                                 .dropFirst("sha256:".count)
                         ),
                         trustRegistryRevision: 1
                     ),
-                    socketDiscovery:
-                    ProviderHandoffSocketDiscoveryRecordV1(
+                    socketDiscovery: ProviderHandoffSocketDiscoveryRecordV1(
                         discoveryRevision: 1,
-                        socketInstanceUUID:
-                        "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+                        socketInstanceUUID: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
                         ownerUID: 501,
                         minimumEngineAPIVersion: "1.44",
                         maximumEngineAPIVersion: "1.53",
-                        selectedProviderFingerprint:
-                        sourceEndpoint.fingerprint.digest,
+                        selectedProviderFingerprint: sourceEndpoint.fingerprint.digest,
                         selectedStateRootUUID: sourceRoot
                     )
                 )
@@ -710,15 +677,12 @@ struct ProviderHandoffGatewayManifestAssemblyTests {
             ).loadOrCreate(
                 context: ProviderHandoffProviderKeyEnrollmentContextV1(
                     providerFingerprint: endpoint.fingerprint.digest,
-                    stateRootUUID:
-                    endpoint.fingerprint.stateRootUUID.uuidString
+                    stateRootUUID: endpoint.fingerprint.stateRootUUID.uuidString
                         .lowercased(),
                     owningBundleIdentifier: "manifest-assembly-provider",
-                    codeRequirementDigestSHA256:
-                    String(repeating: "e", count: 64),
+                    codeRequirementDigestSHA256: String(repeating: "e", count: 64),
                     teamIdentifier: "TESTTEAM",
-                    providerRegistrationDigestSHA256:
-                    String(
+                    providerRegistrationDigestSHA256: String(
                         endpoint.fingerprint.digest
                             .dropFirst("sha256:".count)
                     ),
@@ -861,8 +825,7 @@ private actor ManifestAssemblyTransport:
             let signature = try sourceIdentity.sign(
                 projectionDigestSHA256: digest,
                 purpose: .sourceManifestSigning,
-                trustRegistryRevision:
-                value.candidateManifest.trustRegistryRevision
+                trustRegistryRevision: value.candidateManifest.trustRegistryRevision
             )
             let responseBody =
                 try ProviderHandoffSourceControlCodec
@@ -872,8 +835,7 @@ private actor ManifestAssemblyTransport:
                             tokenID: value.candidateManifest.tokenID,
                             manifestID: value.candidateManifest.manifestID,
                             sourceStateRootUUID: source.stateRootUUID,
-                            contributionDigestSHA256:
-                            value.contributionDigestSHA256,
+                            contributionDigestSHA256: value.contributionDigestSHA256,
                             sourceProjectionDigestSHA256: digest,
                             sourceSignature: signature
                         )

@@ -29,21 +29,7 @@ jobs:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install quality tools
-        run: brew install markdownlint-cli
-      - name: Install pinned SwiftFormat
-        run: |
-          set -euo pipefail
-          formatter_dir="${RUNNER_TEMP}/engine-swiftformat"
-          mkdir -p "$formatter_dir"
-          cd "$formatter_dir"
-          curl --fail --silent --show-error --location --retry 3 \
-            --output swiftformat.zip \
-            https://github.com/nicklockwood/SwiftFormat/releases/download/0.64.7/swiftformat.zip
-          printf '%s  %s\n' e82e224325cbd3403fc7b68caf6c917926dc106de3af875fca4b87e3c4634038 swiftformat.zip \
-            | shasum -a 256 --check
-          unzip -oq swiftformat.zip
-          ./swiftformat --version
-          printf '%s\n' "$formatter_dir" >> "$GITHUB_PATH"
+        run: brew install markdownlint-cli swiftformat
       - name: Validate formatting and documentation
         run: |
           python3 Tools/generate_route_ledger.py --check

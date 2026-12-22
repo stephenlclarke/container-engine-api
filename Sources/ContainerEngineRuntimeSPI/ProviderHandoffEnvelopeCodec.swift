@@ -88,8 +88,7 @@ public struct ProviderHandoffPendingPossessionChallengeV1: Equatable, Sendable {
             destinationKeyID: destinationKeyID,
             challengeEphemeralPublicKey: challengeEphemeralPublicKey,
             challengeNonce: challengeNonce,
-            challengeAssociatedDataDigestSHA256:
-            challengeAssociatedDataDigestSHA256,
+            challengeAssociatedDataDigestSHA256: challengeAssociatedDataDigestSHA256,
             challengeCiphertext: challengeCiphertext
         )
     }
@@ -743,16 +742,13 @@ public enum ProviderHandoffPossessionProofCodec {
             proofID: proof.proofID,
             tokenID: proof.tokenID,
             manifestID: proof.manifestID,
-            destinationProviderFingerprint:
-            proof.destinationProviderFingerprint,
+            destinationProviderFingerprint: proof.destinationProviderFingerprint,
             destinationStateRootUUID: proof.destinationStateRootUUID,
             destinationKeyPurpose: proof.destinationKeyPurpose,
             destinationKeyID: proof.destinationKeyID,
-            challengeEphemeralPublicKey:
-            proof.challengeEphemeralPublicKey,
+            challengeEphemeralPublicKey: proof.challengeEphemeralPublicKey,
             challengeNonce: proof.challengeNonce,
-            challengeAssociatedDataDigestSHA256:
-            proof.challengeAssociatedDataDigestSHA256,
+            challengeAssociatedDataDigestSHA256: proof.challengeAssociatedDataDigestSHA256,
             challengeCiphertext: proof.challengeCiphertext
         )
         let associatedDigest =
@@ -821,8 +817,7 @@ public enum ProviderHandoffPossessionProofCodec {
             proofID: value.proofID,
             tokenID: value.tokenID,
             manifestID: value.manifestID,
-            destinationProviderFingerprint:
-            value.destinationProviderFingerprint,
+            destinationProviderFingerprint: value.destinationProviderFingerprint,
             destinationStateRootUUID: value.destinationStateRootUUID,
             destinationKeyPurpose: value.destinationKeyPurpose,
             destinationKeyID: value.destinationKeyID,

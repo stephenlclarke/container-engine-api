@@ -136,8 +136,7 @@ struct ProviderHandoffProviderKeyStoreTests {
             proofID: "proof-1",
             tokenID: "token-1",
             manifestID: "manifest-1",
-            destinationProviderFingerprint:
-            fixture.context.providerFingerprint,
+            destinationProviderFingerprint: fixture.context.providerFingerprint,
             destinationStateRootUUID: fixture.context.stateRootUUID,
             destinationKeyPurpose: .destinationPayloadEncryption,
             destinationKeyID: encryptionKey.keyID,
@@ -162,8 +161,7 @@ struct ProviderHandoffProviderKeyStoreTests {
         let sourceRoot = "20000000-0000-4000-8000-000000000002"
         let lineageKey = ProviderHandoffLineageKeyV1(
             sourceStateRootUUID: sourceRoot,
-            authorityLineageUUID:
-            "30000000-0000-4000-8000-000000000003",
+            authorityLineageUUID: "30000000-0000-4000-8000-000000000003",
             keyVersion: 4,
             rawHMACSHA256Key: Data(repeating: 17, count: 32)
         )
@@ -175,8 +173,7 @@ struct ProviderHandoffProviderKeyStoreTests {
                     sourceStateRootUUID: sourceRoot,
                     recordKind: "logging.handoff.v1",
                     schemaVersion: 1,
-                    canonicalRecordBytes:
-                    ProviderHandoffCanonicalCBOR
+                    canonicalRecordBytes: ProviderHandoffCanonicalCBOR
                         .encode(.map([.init("schemaVersion", .unsigned(1))]))
                 )
             ]
@@ -188,8 +185,7 @@ struct ProviderHandoffProviderKeyStoreTests {
             manifestID: "manifest-1",
             sourceOrder: [sourceRoot],
             lineageKeys: [lineageKey],
-            destinationProviderFingerprint:
-            fixture.context.providerFingerprint,
+            destinationProviderFingerprint: fixture.context.providerFingerprint,
             destinationStateRootUUID: fixture.context.stateRootUUID,
             destinationKeyID: encryptionKey.keyID,
             destinationPublicKey: encryptionKey.rawPublicKey,

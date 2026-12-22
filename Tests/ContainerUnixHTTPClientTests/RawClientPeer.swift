@@ -13,9 +13,11 @@ final class RawClientPeer: Sendable {
     private let worker: Task<Void, Never>
 
     init(response: String, trickle: Bool = false, echoUntilEOF: Bool = false) throws {
-        root = URL(fileURLWithPath: ProcessInfo.processInfo.environment["TEST_TMPDIR"]
-            ?? FileManager.default.temporaryDirectory.path)
-            .appendingPathComponent("raw-\(UUID().uuidString.prefix(8))")
+        root = URL(
+            fileURLWithPath: ProcessInfo.processInfo.environment["TEST_TMPDIR"]
+                ?? FileManager.default.temporaryDirectory.path
+        )
+        .appendingPathComponent("raw-\(UUID().uuidString.prefix(8))")
         try FileManager.default.createDirectory(
             at: root,
             withIntermediateDirectories: false,

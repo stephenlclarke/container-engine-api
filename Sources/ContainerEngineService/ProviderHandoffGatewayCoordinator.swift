@@ -219,8 +219,7 @@ public struct ProviderHandoffGatewayManifestAuthorityV1: Sendable {
         gatewayIdentity: ProviderHandoffGatewayIdentityV1,
         trustRegistryStore: ProviderHandoffTrustRegistryStore,
         possessionProofStore: ProviderHandoffPossessionProofStore,
-        transactionSecretStore:
-        ProviderHandoffGatewayTransactionSecretStore = .init(),
+        transactionSecretStore: ProviderHandoffGatewayTransactionSecretStore = .init(),
         nowUnixSeconds: @escaping @Sendable () throws -> UInt64 = {
             let value = Date().timeIntervalSince1970
             guard value.isFinite, value >= 0, value < Double(UInt64.max) else {
@@ -440,14 +439,11 @@ public actor ProviderHandoffGatewayCoordinator {
             .encodeExportRequest(request)
         let result = try await perform(
             operation: .partExport,
-            mediaType:
-            ProviderHandoffSourceControlCodec.exportRequestMediaType,
-            responseMediaType:
-            ProviderHandoffSourceControlCodec.contributionMediaType,
+            mediaType: ProviderHandoffSourceControlCodec.exportRequestMediaType,
+            responseMediaType: ProviderHandoffSourceControlCodec.contributionMediaType,
             body: body,
             endpoint: source,
-            identity:
-            "\(request.tokenID):\(request.manifestID):\(request.partKind.rawValue)"
+            identity: "\(request.tokenID):\(request.manifestID):\(request.partKind.rawValue)"
         )
         let contribution = try ProviderHandoffSourceControlCodec
             .decodeContribution(result.body)
@@ -512,12 +508,10 @@ public actor ProviderHandoffGatewayCoordinator {
         let result = try await perform(
             operation: .sourceSignManifest,
             mediaType: ProviderHandoffSourceControlCodec.signRequestMediaType,
-            responseMediaType:
-            ProviderHandoffSourceControlCodec.signReceiptMediaType,
+            responseMediaType: ProviderHandoffSourceControlCodec.signReceiptMediaType,
             body: body,
             endpoint: source,
-            identity:
-            "\(manifest.tokenID):\(manifest.manifestID):\(request.partKind.rawValue):\(request.contributionDigestSHA256)"
+            identity: "\(manifest.tokenID):\(manifest.manifestID):\(request.partKind.rawValue):\(request.contributionDigestSHA256)"
         )
         let receipt = try ProviderHandoffSourceControlCodec
             .decodeSignReceipt(result.body)
@@ -569,8 +563,7 @@ public actor ProviderHandoffGatewayCoordinator {
         sourceEndpoints: [
             String: ProviderHandoffGatewayProviderEndpointV1
         ],
-        destinationPossession:
-        ProviderHandoffGatewayDestinationPossessionV1
+        destinationPossession: ProviderHandoffGatewayDestinationPossessionV1
     ) async throws -> ProviderHandoffGatewayManifestAssemblyResultV1 {
         var state = try store.load()
         var transaction = try requireTransaction(tokenID, in: state)
@@ -663,8 +656,7 @@ public actor ProviderHandoffGatewayCoordinator {
                 ProviderHandoffSourceManifestSignRequestV1(
                     bootstrap: bootstrap,
                     partKind: contribution.partKind,
-                    contributionDigestSHA256:
-                    contribution.contributionDigestSHA256,
+                    contributionDigestSHA256: contribution.contributionDigestSHA256,
                     candidateManifest: manifest
                 ),
                 source: endpoint
@@ -673,11 +665,9 @@ public actor ProviderHandoffGatewayCoordinator {
                 receipt.sourceSignature,
                 expectedPurpose: .sourceManifestSigning,
                 expectedRole: .sourceProvider,
-                providerFingerprint:
-                contribution.sourceProviderFingerprint,
+                providerFingerprint: contribution.sourceProviderFingerprint,
                 stateRootUUID: contribution.sourceStateRootUUID,
-                projectionDigestSHA256:
-                receipt.sourceProjectionDigestSHA256,
+                projectionDigestSHA256: receipt.sourceProjectionDigestSHA256,
                 atUnixSeconds: now
             )
             if let existing = signatures[
@@ -853,10 +843,8 @@ public actor ProviderHandoffGatewayCoordinator {
                 .encodeStageRequest(stage)
             let result = try await perform(
                 operation: .partStage,
-                mediaType:
-                ProviderHandoffPartControlCodec.stageRequestMediaType,
-                responseMediaType:
-                ProviderHandoffPartControlCodec.stageReceiptMediaType,
+                mediaType: ProviderHandoffPartControlCodec.stageRequestMediaType,
+                responseMediaType: ProviderHandoffPartControlCodec.stageReceiptMediaType,
                 body: body,
                 endpoint: destination,
                 identity: "\(manifest.tokenID):\(part.kind.rawValue):stage"
@@ -1035,10 +1023,8 @@ public actor ProviderHandoffGatewayCoordinator {
                 )
             let result = try await perform(
                 operation: .partPromote,
-                mediaType:
-                ProviderHandoffPartControlCodec.promoteRequestMediaType,
-                responseMediaType:
-                ProviderHandoffPartControlCodec.promotionReceiptMediaType,
+                mediaType: ProviderHandoffPartControlCodec.promoteRequestMediaType,
+                responseMediaType: ProviderHandoffPartControlCodec.promotionReceiptMediaType,
                 body: body,
                 endpoint: destination,
                 identity: "\(tokenID):\(expectation.partKind.rawValue):promote"
@@ -1145,14 +1131,11 @@ public actor ProviderHandoffGatewayCoordinator {
                 )
             let result = try await perform(
                 operation: .partActivate,
-                mediaType:
-                ProviderHandoffPartControlCodec.activateRequestMediaType,
-                responseMediaType:
-                ProviderHandoffPartControlCodec.operationReceiptMediaType,
+                mediaType: ProviderHandoffPartControlCodec.activateRequestMediaType,
+                responseMediaType: ProviderHandoffPartControlCodec.operationReceiptMediaType,
                 body: body,
                 endpoint: destination,
-                identity:
-                "\(outcome.tokenID):\(promotion.partKind.rawValue):activate"
+                identity: "\(outcome.tokenID):\(promotion.partKind.rawValue):activate"
             )
             let receipt = try ProviderHandoffPartControlCodec
                 .decodeOperationReceipt(result.body)
@@ -1239,14 +1222,11 @@ public actor ProviderHandoffGatewayCoordinator {
                 )
             let result = try await perform(
                 operation: .partCompensate,
-                mediaType:
-                ProviderHandoffPartControlCodec.compensateRequestMediaType,
-                responseMediaType:
-                ProviderHandoffPartControlCodec.operationReceiptMediaType,
+                mediaType: ProviderHandoffPartControlCodec.compensateRequestMediaType,
+                responseMediaType: ProviderHandoffPartControlCodec.operationReceiptMediaType,
                 body: body,
                 endpoint: destination,
-                identity:
-                "\(outcome.tokenID):\(part.kind.rawValue):compensate"
+                identity: "\(outcome.tokenID):\(part.kind.rawValue):compensate"
             )
             let receipt = try ProviderHandoffPartControlCodec
                 .decodeOperationReceipt(result.body)
@@ -1283,8 +1263,7 @@ public actor ProviderHandoffGatewayCoordinator {
         let sourceResult = try await perform(
             operation: .objectDeclare,
             mediaType: ProviderHandoffBundleObjectControlCodec.requestMediaType,
-            responseMediaType:
-            ProviderHandoffBundleObjectControlCodec.recordMediaType,
+            responseMediaType: ProviderHandoffBundleObjectControlCodec.recordMediaType,
             body: declarationBody,
             endpoint: source,
             identity: "\(descriptor.bundleObjectID):source-declare"
@@ -1303,8 +1282,7 @@ public actor ProviderHandoffGatewayCoordinator {
         let destinationResult = try await perform(
             operation: .objectDeclare,
             mediaType: ProviderHandoffBundleObjectControlCodec.requestMediaType,
-            responseMediaType:
-            ProviderHandoffBundleObjectControlCodec.recordMediaType,
+            responseMediaType: ProviderHandoffBundleObjectControlCodec.recordMediaType,
             body: declarationBody,
             endpoint: destination,
             identity: "\(descriptor.bundleObjectID):destination-declare"
@@ -1342,14 +1320,11 @@ public actor ProviderHandoffGatewayCoordinator {
                 )
             let readResult = try await perform(
                 operation: .objectRead,
-                mediaType:
-                ProviderHandoffBundleObjectControlCodec.requestMediaType,
-                responseMediaType:
-                ProviderHandoffBundleObjectControlCodec.chunkMediaType,
+                mediaType: ProviderHandoffBundleObjectControlCodec.requestMediaType,
+                responseMediaType: ProviderHandoffBundleObjectControlCodec.chunkMediaType,
                 body: readBody,
                 endpoint: source,
-                identity:
-                "\(descriptor.bundleObjectID):read:\(destinationRecord.receivedByteCount)"
+                identity: "\(descriptor.bundleObjectID):read:\(destinationRecord.receivedByteCount)"
             )
             let chunk = try ProviderHandoffBundleObjectControlCodec
                 .decodeChunk(readResult.body)
@@ -1367,21 +1342,17 @@ public actor ProviderHandoffGatewayCoordinator {
                     ProviderHandoffBundleObjectAppendRequestV1(
                         bundleObjectID: descriptor.bundleObjectID,
                         offset: destinationRecord.receivedByteCount,
-                        expectedObjectRevision:
-                        destinationRecord.objectRevision,
+                        expectedObjectRevision: destinationRecord.objectRevision,
                         bytes: chunk.bytes
                     )
                 )
             let appendResult = try await perform(
                 operation: .objectAppend,
-                mediaType:
-                ProviderHandoffBundleObjectControlCodec.requestMediaType,
-                responseMediaType:
-                ProviderHandoffBundleObjectControlCodec.recordMediaType,
+                mediaType: ProviderHandoffBundleObjectControlCodec.requestMediaType,
+                responseMediaType: ProviderHandoffBundleObjectControlCodec.recordMediaType,
                 body: appendBody,
                 endpoint: destination,
-                identity:
-                "\(descriptor.bundleObjectID):append:\(chunk.offset)"
+                identity: "\(descriptor.bundleObjectID):append:\(chunk.offset)"
             )
             destinationRecord = try ProviderHandoffBundleObjectControlCodec
                 .decodeRecord(appendResult.body)
@@ -1402,8 +1373,7 @@ public actor ProviderHandoffGatewayCoordinator {
         let verifyResult = try await perform(
             operation: .objectVerify,
             mediaType: ProviderHandoffBundleObjectControlCodec.requestMediaType,
-            responseMediaType:
-            ProviderHandoffBundleObjectControlCodec.recordMediaType,
+            responseMediaType: ProviderHandoffBundleObjectControlCodec.recordMediaType,
             body: verifyBody,
             endpoint: destination,
             identity: "\(descriptor.bundleObjectID):verify"
@@ -1506,8 +1476,7 @@ public actor ProviderHandoffGatewayCoordinator {
         sourceEndpoints: [
             String: ProviderHandoffGatewayProviderEndpointV1
         ],
-        destinationPossession:
-        ProviderHandoffGatewayDestinationPossessionV1,
+        destinationPossession: ProviderHandoffGatewayDestinationPossessionV1,
         proofDigests: [String],
         trustRegistry: ProviderHandoffValidatedTrustRegistryV1,
         gatewayIdentity: ProviderHandoffGatewayIdentityV1,
@@ -1534,8 +1503,7 @@ public actor ProviderHandoffGatewayCoordinator {
             }
         )
         let partIndex = Dictionary(
-            uniqueKeysWithValues:
-            ProviderHandoffPartKindV1.allCases.enumerated().map {
+            uniqueKeysWithValues: ProviderHandoffPartKindV1.allCases.enumerated().map {
                 ($1, $0)
             }
         )
@@ -1632,22 +1600,17 @@ public actor ProviderHandoffGatewayCoordinator {
             rootsByPart[contribution.partKind, default: []].append(root)
 
             let signingKey = try sourceSigningKey(
-                providerFingerprint:
-                contribution.sourceProviderFingerprint,
+                providerFingerprint: contribution.sourceProviderFingerprint,
                 stateRootUUID: root,
                 trustRegistry: trustRegistry,
                 atUnixSeconds: atUnixSeconds
             )
             let source = ProviderHandoffSourceV1(
-                providerFingerprint:
-                contribution.sourceProviderFingerprint,
+                providerFingerprint: contribution.sourceProviderFingerprint,
                 stateRootUUID: root,
-                authorityLineageUUID:
-                contribution.authorityLineageUUID,
-                lineageDigestKeyVersion:
-                contribution.lineageDigestKeyVersion,
-                preCommitExpectation:
-                contribution.sourcePreCommitExpectation,
+                authorityLineageUUID: contribution.authorityLineageUUID,
+                lineageDigestKeyVersion: contribution.lineageDigestKeyVersion,
+                preCommitExpectation: contribution.sourcePreCommitExpectation,
                 sourceSignature: placeholderSignature(
                     signingKey,
                     trustRegistryRevision: token.trustRegistryRevision
@@ -1707,27 +1670,20 @@ public actor ProviderHandoffGatewayCoordinator {
             gatewayIdentity.sealLineageKey(
                 ProviderHandoffEnvelopeLineageKeyV1(
                     sourceStateRootUUID: nil,
-                    authorityLineageUUID:
-                    token.resultingAuthorityLineageUUID,
-                    keyVersion:
-                    token.resultingLineageDigestKeyVersion,
+                    authorityLineageUUID: token.resultingAuthorityLineageUUID,
+                    keyVersion: token.resultingLineageDigestKeyVersion,
                     rawHMACSHA256Key: secret.derive(
                         domain: "resulting-lineage-key-v1",
                         count: 32
                     )
                 ),
-                envelopeID:
-                "resulting-lineage:\(token.resultingAuthorityLineageUUID):\(token.resultingLineageDigestKeyVersion)",
+                envelopeID: "resulting-lineage:\(token.resultingAuthorityLineageUUID):\(token.resultingLineageDigestKeyVersion)",
                 tokenID: token.tokenID,
                 manifestID: token.manifestID,
-                destinationProviderFingerprint:
-                token.destinationProviderFingerprint,
-                destinationStateRootUUID:
-                token.destinationStateRootUUID,
-                destinationKeyID:
-                destinationPossession.lineageEncryptionKey.keyID,
-                destinationPublicKey:
-                destinationPossession.lineageEncryptionKey.rawPublicKey,
+                destinationProviderFingerprint: token.destinationProviderFingerprint,
+                destinationStateRootUUID: token.destinationStateRootUUID,
+                destinationKeyID: destinationPossession.lineageEncryptionKey.keyID,
+                destinationPublicKey: destinationPossession.lineageEncryptionKey.rawPublicKey,
                 nonce: secret.derive(
                     domain: "resulting-lineage-nonce-v1",
                     count: 24
@@ -1746,16 +1702,12 @@ public actor ProviderHandoffGatewayCoordinator {
             manifestID: token.manifestID,
             tokenID: token.tokenID,
             trustRegistryRevision: token.trustRegistryRevision,
-            destinationKeyPossessionProofDigestsSHA256:
-            proofDigests,
+            destinationKeyPossessionProofDigestsSHA256: proofDigests,
             sources: sources,
-            resultingAuthorityLineageUUID:
-            token.resultingAuthorityLineageUUID,
-            resultingLineageDigestKeyVersion:
-            token.resultingLineageDigestKeyVersion,
+            resultingAuthorityLineageUUID: token.resultingAuthorityLineageUUID,
+            resultingLineageDigestKeyVersion: token.resultingLineageDigestKeyVersion,
             destinationSealedLineageKeyEnvelopes: envelopes,
-            destinationProviderFingerprint:
-            token.destinationProviderFingerprint,
+            destinationProviderFingerprint: token.destinationProviderFingerprint,
             destinationStateRootUUID: token.destinationStateRootUUID,
             destinationPreCommitExpectation: destinationExpectation,
             parts: parts,
@@ -1814,8 +1766,7 @@ public actor ProviderHandoffGatewayCoordinator {
     private static func requiredPossessionProofs(
         _ proofs: [ProviderHandoffValidatedPossessionProofV1],
         parts: [ProviderHandoffPartV1],
-        destinationPossession:
-        ProviderHandoffGatewayDestinationPossessionV1
+        destinationPossession: ProviderHandoffGatewayDestinationPossessionV1
     ) throws -> [ProviderHandoffValidatedPossessionProofV1] {
         var uses: [(ProviderHandoffKeyPurposeV1, String)] = [
             (
@@ -1960,8 +1911,7 @@ public actor ProviderHandoffGatewayCoordinator {
             proofID: proofID,
             tokenID: token.tokenID,
             manifestID: token.manifestID,
-            destinationProviderFingerprint:
-            token.destinationProviderFingerprint,
+            destinationProviderFingerprint: token.destinationProviderFingerprint,
             destinationStateRootUUID: token.destinationStateRootUUID,
             destinationKeyPurpose: key.purpose,
             destinationKeyID: key.keyID,
@@ -2058,8 +2008,7 @@ public actor ProviderHandoffGatewayCoordinator {
             providerFingerprint: key.providerFingerprint,
             stateRootUUID: key.stateRootUUID,
             trustRegistryRevision: trustRegistryRevision,
-            signedProjectionDigestSHA256:
-            String(repeating: "0", count: 64),
+            signedProjectionDigestSHA256: String(repeating: "0", count: 64),
             signature: Data(repeating: 0, count: 64)
         )
     }
@@ -2071,13 +2020,10 @@ public actor ProviderHandoffGatewayCoordinator {
             tokenID: token.tokenID,
             manifestID: token.manifestID,
             trustRegistryRevision: token.trustRegistryRevision,
-            destinationProviderFingerprint:
-            token.destinationProviderFingerprint,
+            destinationProviderFingerprint: token.destinationProviderFingerprint,
             destinationStateRootUUID: token.destinationStateRootUUID,
-            resultingAuthorityLineageUUID:
-            token.resultingAuthorityLineageUUID,
-            resultingLineageDigestKeyVersion:
-            token.resultingLineageDigestKeyVersion
+            resultingAuthorityLineageUUID: token.resultingAuthorityLineageUUID,
+            resultingLineageDigestKeyVersion: token.resultingLineageDigestKeyVersion
         )
     }
 

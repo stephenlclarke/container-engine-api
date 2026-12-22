@@ -95,8 +95,7 @@ public struct ContainerEngineProviderIdentityControlResponder:
                 _ = try possessionProofStore?.store(proof)
                 return try Self.success(
                     requestID: request.requestID,
-                    body:
-                    ProviderHandoffProviderKeyControlCodec
+                    body: ProviderHandoffProviderKeyControlCodec
                         .encodePossessionProof(proof),
                     mediaType: ProviderHandoffProviderKeyControlCodec
                         .possessionProofMediaType

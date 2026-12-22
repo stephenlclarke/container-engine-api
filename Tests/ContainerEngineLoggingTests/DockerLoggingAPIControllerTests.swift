@@ -243,8 +243,7 @@ func `image list and inspect expose complete native discovery documents`() async
     let list = await controller.respond(
         to: DockerHTTPRequest(
             method: .get,
-            target:
-            "/v1.53/images/json?all=1&shared-size=true&containerd-snapshotter=1&filters=\(filters)"
+            target: "/v1.53/images/json?all=1&shared-size=true&containerd-snapshotter=1&filters=\(filters)"
         )
     )
     #expect(list.status == 200)
@@ -346,8 +345,7 @@ func `image pull tag and delete use the native mutation authority`() async throw
     let controller = try DockerLoggingAPIController(backend: backend)
     let pullRequest = try DockerHTTPRequest(
         method: .post,
-        target:
-        "/v1.53/images/create?fromImage=docker.io%2Flibrary%2Falpine&tag=3.20&platform=linux%2Farm64%2Fv8",
+        target: "/v1.53/images/create?fromImage=docker.io%2Flibrary%2Falpine&tag=3.20&platform=linux%2Farm64%2Fv8",
         uniqueHeaders: ["X-Registry-Auth": "e30="]
     )
 
@@ -377,8 +375,7 @@ func `image pull tag and delete use the native mutation authority`() async throw
     let tag = await controller.respond(
         to: DockerHTTPRequest(
             method: .post,
-            target:
-            "/images/docker.io/library/alpine:3.20/tag?repo=fixture.local%2Falpine&tag=copy"
+            target: "/images/docker.io/library/alpine:3.20/tag?repo=fixture.local%2Falpine&tag=copy"
         )
     )
     #expect(tag.status == 201)
@@ -588,8 +585,7 @@ func `non-TTY logs normalize queries details timestamps and Docker framing`() as
     let response = await controller.respond(
         to: DockerHTTPRequest(
             method: .get,
-            target:
-            "/v1.53/containers/example/logs?stdout=banana&stderr=false&follow=TRUE&tail=01&since=1.5&until=2.000000003&timestamps=1&details=1"
+            target: "/v1.53/containers/example/logs?stdout=banana&stderr=false&follow=TRUE&tail=01&since=1.5&until=2.000000003&timestamps=1&details=1"
         )
     )
 
@@ -780,8 +776,7 @@ func `attach maps Docker booleans upgrade framing and backend errors`() async th
     let upgraded = await controller.respond(
         to: DockerHTTPRequest(
             method: .post,
-            target:
-            "/v1.53/containers/example/attach?logs=yes&stream=banana&stdin=0&stdout=TRUE&stderr=no&detachKeys=ctrl-x",
+            target: "/v1.53/containers/example/attach?logs=yes&stream=banana&stdin=0&stdout=TRUE&stderr=no&detachKeys=ctrl-x",
             headers: DockerHTTPHeaders([
                 .init(name: "Connection", value: "Upgrade"),
                 .init(name: "Upgrade", value: "tcp")
@@ -845,8 +840,7 @@ func `websocket attach is binary unframed and preserves the Docker query`() asyn
     let response = try await controller.respond(
         to: DockerHTTPRequest(
             method: .get,
-            target:
-            "/v1.53/containers/example/attach/ws?logs=1&stream=true&stdin=1&stdout=1&stderr=0&detachKeys=ctrl-z",
+            target: "/v1.53/containers/example/attach/ws?logs=1&stream=true&stdin=1&stdout=1&stderr=0&detachKeys=ctrl-z",
             headers: DockerHTTPHeaders(
                 uniqueFields: [
                     "Connection": "Upgrade",

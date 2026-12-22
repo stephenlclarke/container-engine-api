@@ -218,8 +218,7 @@ struct ProviderHandoffCodecTests {
             .byteString(
                 Data(
                     repeating: 0x5A,
-                    count:
-                    ProviderHandoffPayloadCodec
+                    count: ProviderHandoffPayloadCodec
                         .maximumSealedFramePlaintextBytes + 1024
                 )
             )
@@ -284,8 +283,7 @@ struct ProviderHandoffCodecTests {
                 ]
             ),
             transportFileURL: transportURL,
-            mediaType:
-            "application/vnd.io.github.stephenlclarke.container.handoff-logging.v1+cbor",
+            mediaType: "application/vnd.io.github.stephenlclarke.container.handoff-logging.v1+cbor",
             tokenID: "token-1",
             manifestID: "manifest-1",
             sourceOrder: [source],

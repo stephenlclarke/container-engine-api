@@ -137,8 +137,7 @@ public struct ContainerEngineProviderSessionClient: DockerHTTPResponder, Sendabl
         }
         let responseBody = try await Self.readBytes(
             on: socket,
-            maximumBytes:
-            ContainerEngineProviderHandoffControlRequestV1.maximumBodyBytes
+            maximumBytes: ContainerEngineProviderHandoffControlRequestV1.maximumBodyBytes
         )
         try response.validate(body: responseBody)
         return ContainerEngineProviderHandoffControlResultV1(

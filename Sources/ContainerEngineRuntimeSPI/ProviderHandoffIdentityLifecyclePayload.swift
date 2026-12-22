@@ -77,8 +77,7 @@ public enum ProviderHandoffIdentityLifecyclePayloadCodec {
                     entryID: container.lifecycle.containerID,
                     sourceStateRootUUID: sourceStateRootUUID,
                     recordKind: recordKind,
-                    schemaVersion:
-                    ProviderHandoffIdentityLifecycleContainerV1.schemaVersion,
+                    schemaVersion: ProviderHandoffIdentityLifecycleContainerV1.schemaVersion,
                     canonicalRecordBytes: record
                 )
             }

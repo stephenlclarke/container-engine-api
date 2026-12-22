@@ -96,12 +96,9 @@ struct ProviderHandoffGatewayTransactionSecretStoreTests {
             tokenID: "token-1",
             manifestID: "manifest-1",
             trustRegistryRevision: 7,
-            destinationProviderFingerprint:
-            "sha256:" + String(repeating: "a", count: 64),
-            destinationStateRootUUID:
-            "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
-            resultingAuthorityLineageUUID:
-            "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+            destinationProviderFingerprint: "sha256:" + String(repeating: "a", count: 64),
+            destinationStateRootUUID: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+            resultingAuthorityLineageUUID: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
             resultingLineageDigestKeyVersion: 3
         )
     }

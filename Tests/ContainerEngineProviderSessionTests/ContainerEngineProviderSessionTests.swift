@@ -12,8 +12,10 @@ import Testing
 private var hostedKeychainTestsEnabled: Bool {
     ProcessInfo.processInfo.environment["GITHUB_ACTIONS"] == "true"
         && ProcessInfo.processInfo.environment["RUNNER_ENVIRONMENT"] == "github-hosted"
-        && !FileManager.default.fileExists(atPath: FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent(".config/container-stack/pause-host-tests").path)
+        && !FileManager.default.fileExists(
+            atPath: FileManager.default.homeDirectoryForCurrentUser
+                .appendingPathComponent(".config/container-stack/pause-host-tests").path
+        )
 }
 
 @Suite(.serialized)
@@ -674,8 +676,7 @@ struct ContainerEngineProviderSessionTests {
         let context = ProviderHandoffProviderKeyEnrollmentContextV1(
             providerFingerprint: fingerprint.digest,
             stateRootUUID: stateRoot.uuidString.lowercased(),
-            owningBundleIdentifier:
-            "io.github.stephenlclarke.container-engine.tests",
+            owningBundleIdentifier: "io.github.stephenlclarke.container-engine.tests",
             codeRequirementDigestSHA256: String(repeating: "c", count: 64),
             teamIdentifier: "TESTTEAM",
             providerRegistrationDigestSHA256: String(
@@ -692,11 +693,9 @@ struct ContainerEngineProviderSessionTests {
         ).loadOrCreate(context: context)
         let server = try ContainerEngineProviderSessionServer(
             responder: TestResponder(),
-            handoffControlResponder:
-            ContainerEngineProviderIdentityControlResponder(
+            handoffControlResponder: ContainerEngineProviderIdentityControlResponder(
                 identity: identity,
-                possessionProofStore:
-                ProviderHandoffPossessionProofStore(
+                possessionProofStore: ProviderHandoffPossessionProofStore(
                     root: root.appendingPathComponent(
                         "possession-proofs",
                         isDirectory: true
@@ -833,8 +832,7 @@ struct ContainerEngineProviderSessionTests {
 
     private func withServer(
         responder: any DockerHTTPResponder = TestResponder(),
-        handoffControlResponder:
-        (any ContainerEngineProviderHandoffControlResponder)? = nil,
+        handoffControlResponder: (any ContainerEngineProviderHandoffControlResponder)? = nil,
         _ operation: (
             _ socket: String,
             _ declaration: ContainerEngineProviderDeclaration,
