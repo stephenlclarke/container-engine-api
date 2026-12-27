@@ -18,19 +18,52 @@ concurrency:
 
 jobs:
   previous:
-    name: Verify matching PR checks
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'stephenlclarke/container-engine-api'
+    name: Verify matching checks
+    if: >-
+      github.repository == 'stephenlclarke/container-engine-api' &&
+      ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'release')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       actions: read
       contents: read
     outputs:
-      test: ${{ steps.previous.outputs.test }}
-      address: ${{ steps.previous.outputs.address }}
-      thread: ${{ steps.previous.outputs.thread }}
+      test: ${{ steps.release.outputs.verified || steps.previous.outputs.test }}
+      address: ${{ steps.release.outputs.verified || steps.previous.outputs.address }}
+      thread: ${{ steps.release.outputs.verified || steps.previous.outputs.thread }}
     steps:
+      - name: Check main validation for the exact release commit
+        id: release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/actions"
+          if run=$(gh api "$endpoint/workflows/ci.yml/runs?event=push&branch=main&head_sha=$GITHUB_SHA&per_page=1" |
+            jq -er --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" '
+              .workflow_runs[0] | select(
+                .status == "completed" and .conclusion == "success" and
+                .event == "push" and .head_branch == "main" and .head_sha == $sha and
+                .repository.full_name == $repo and .head_repository.full_name == $repo and
+                .path == ".github/workflows/ci.yml"
+              ) | .id') &&
+            gh api "$endpoint/runs/$run/jobs?filter=latest&per_page=100" |
+            jq -e --arg sha "$GITHUB_SHA" --arg run "$run" '
+              [.jobs[] | select(.name == "Validate")] |
+              length == 1 and (.[0] |
+                (.run_id | tostring) == $run and .head_sha == $sha and
+                .status == "completed" and .conclusion == "success" and
+                any(.steps[]; .name == "Require successful validation" and .conclusion == "success"))
+            ' >/dev/null; then
+            echo "verified=true" >> "$GITHUB_OUTPUT"
+            echo "Reused [main CI]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run) for $GITHUB_SHA." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No verified main validation. Running the release checks."
+          fi
       - name: Verify successful jobs against the merged tree
+        if: github.event_name == 'push'
         id: previous
         uses: stephenlclarke/container-compose/.github/actions/verified-checks@d9cd078262929c86e5d518ff63eb09d54474e62f
         with:
@@ -251,8 +284,11 @@ jobs:
 
   documentation:
     name: Build DocC documentation
-    if: github.event_name == 'release'
-    needs: test
+    if: >-
+      !cancelled() && github.event_name == 'release' &&
+      (needs.test.result == 'success' ||
+       (needs.test.result == 'skipped' && needs.previous.result == 'success' && needs.previous.outputs.test == 'true'))
+    needs: [previous, test]
     runs-on: macos-26
     timeout-minutes: 45
     env:
@@ -290,4 +326,8 @@ jobs:
           test "$TEST_RESULT" = success || { test "$TEST_RESULT" = skipped && test "$TEST_VERIFIED" = true; } || exit 1
           test "$SANITIZER_RESULT" = success || { test "$SANITIZER_RESULT" = skipped && test "$BOTH_VERIFIED" = true; } || exit 1
           if [[ "$SCAN_REQUIRED" == true ]]; then test "$SCAN_RESULT" = success; fi
-          test "$DOCUMENTATION_RESULT" = success || test "$DOCUMENTATION_RESULT" = skipped
+          if [[ "$GITHUB_EVENT_NAME" == release ]]; then
+            test "$DOCUMENTATION_RESULT" = success
+          else
+            test "$DOCUMENTATION_RESULT" = success || test "$DOCUMENTATION_RESULT" = skipped
+          fi
