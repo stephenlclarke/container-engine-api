@@ -17,10 +17,82 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  previous:
+    name: Verify matching PR checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'stephenlclarke/container-engine-api'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      test: ${{ steps.previous.outputs.test }}
+      address: ${{ steps.previous.outputs.address }}
+      thread: ${{ steps.previous.outputs.thread }}
+    steps:
+      - name: Verify successful jobs against the merged tree
+        id: previous
+        uses: stephenlclarke/container-compose/.github/actions/verified-checks@d9cd078262929c86e5d518ff63eb09d54474e62f
+        with:
+          spec: |
+            {
+              "repo": "container-engine-api",
+              "workflow": "ci.yml",
+              "prefix": "sonar-coverage-",
+              "checks": {
+                "test": {
+                  "job": "Format, build, and test",
+                  "steps": [
+                    "Validate formatting and documentation",
+                    "Build the streaming fixture",
+                    "Run tests and enforce coverage",
+                    "Upload coverage evidence"
+                  ],
+                  "labels": [
+                    "macos-26"
+                  ]
+                },
+                "address": {
+                  "job": "Test with address sanitizer",
+                  "steps": [
+                    "Build and test instrumented bundle"
+                  ],
+                  "labels": [
+                    "macos-26"
+                  ]
+                },
+                "thread": {
+                  "job": "Test with thread sanitizer",
+                  "steps": [
+                    "Build and test instrumented bundle"
+                  ],
+                  "labels": [
+                    "macos-26"
+                  ]
+                }
+              },
+              "files": [
+                "coverage.xml",
+                "coverage.lcov"
+              ]
+            }
+      - name: Retain verified coverage for this run
+        if: steps.previous.outputs.test == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: sonar-coverage-${{ github.sha }}
+          path: ${{ runner.temp }}/verified-reports/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
   test:
     name: Format, build, and test
     # Drafts carry local Bazel evidence; hosted gates run when explicitly ready.
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    needs: previous
+    if: >-
+      !cancelled() && (needs.previous.result == 'success' || needs.previous.result == 'skipped') && needs.previous.outputs.test != 'true' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: macos-26
     timeout-minutes: 45
     env:
@@ -55,13 +127,17 @@ jobs:
 
   sanitizer:
     name: Test with ${{ matrix.sanitizer }} sanitizer
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    needs: previous
+    if: >-
+      !cancelled() && (needs.previous.result == 'success' || needs.previous.result == 'skipped') &&
+      (github.event_name != 'pull_request' || github.event.pull_request.draft == false) &&
+      (needs.previous.outputs.address != 'true' || needs.previous.outputs.thread != 'true')
     runs-on: macos-26
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        sanitizer: [address, thread]
+        sanitizer: ${{ fromJSON(needs.previous.outputs.address == 'true' && '["thread"]' || needs.previous.outputs.thread == 'true' && '["address"]' || '["address","thread"]') }}
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
       SANITIZER: ${{ matrix.sanitizer }}
@@ -79,8 +155,10 @@ jobs:
 
   analyze:
     name: Analyze Swift
-    if: github.event_name != 'release' && (github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'))
-    needs: test
+    if: >-
+      !cancelled() && (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.previous.result == 'success' && needs.previous.outputs.test == 'true')) &&
+      github.event_name != 'release' && (github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'))
+    needs: [previous, test]
     permissions:
       contents: read
     runs-on: ubuntu-24.04
@@ -196,18 +274,20 @@ jobs:
   validate:
     name: Validate
     if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
-    needs: [test, sanitizer, documentation, analyze]
+    needs: [previous, test, sanitizer, documentation, analyze]
     runs-on: ubuntu-24.04
     steps:
       - name: Require successful validation
         env:
           DOCUMENTATION_RESULT: ${{ needs.documentation.result }}
+          BOTH_VERIFIED: ${{ needs.previous.result == 'success' && needs.previous.outputs.address == 'true' && needs.previous.outputs.thread == 'true' }}
           SANITIZER_RESULT: ${{ needs.sanitizer.result }}
           SCAN_RESULT: ${{ needs.analyze.result }}
           SCAN_REQUIRED: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]') }}
           TEST_RESULT: ${{ needs.test.result }}
+          TEST_VERIFIED: ${{ needs.previous.result == 'success' && needs.previous.outputs.test == 'true' }}
         run: |
-          test "$TEST_RESULT" = success
-          test "$SANITIZER_RESULT" = success
+          test "$TEST_RESULT" = success || { test "$TEST_RESULT" = skipped && test "$TEST_VERIFIED" = true; } || exit 1
+          test "$SANITIZER_RESULT" = success || { test "$SANITIZER_RESULT" = skipped && test "$BOTH_VERIFIED" = true; } || exit 1
           if [[ "$SCAN_REQUIRED" == true ]]; then test "$SCAN_RESULT" = success; fi
           test "$DOCUMENTATION_RESULT" = success || test "$DOCUMENTATION_RESULT" = skipped
