@@ -44,7 +44,7 @@ coverage-tools-test:
 coverage: coverage-tools-test
 	@mkdir -p .build/codecov
 	@rm -f .build/codecov/*.profraw .build/codecov/container-engine-api.profdata coverage.lcov coverage.xml
-	$(SWIFT) build --disable-automatic-resolution --build-tests --enable-code-coverage
+	$(SWIFT) build --disable-automatic-resolution --build-tests --enable-code-coverage -Xswiftc -warnings-as-errors
 	swift_path="$$(command -v "$(SWIFT)")"; \
 	if [[ "$$swift_path" == /usr/bin/swift ]]; then \
 		swiftc_path="$$(xcrun --find swiftc)"; \

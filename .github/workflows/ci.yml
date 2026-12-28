@@ -17,10 +17,115 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  previous:
+    name: Verify matching checks
+    if: >-
+      github.repository == 'stephenlclarke/container-engine-api' &&
+      ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'release')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      test: ${{ steps.release.outputs.verified || steps.previous.outputs.test }}
+      address: ${{ steps.release.outputs.verified || steps.previous.outputs.address }}
+      thread: ${{ steps.release.outputs.verified || steps.previous.outputs.thread }}
+    steps:
+      - name: Check main validation for the exact release commit
+        id: release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/actions"
+          if run=$(gh api "$endpoint/workflows/ci.yml/runs?event=push&branch=main&head_sha=$GITHUB_SHA&per_page=1" |
+            jq -er --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" '
+              .workflow_runs[0] | select(
+                .status == "completed" and .conclusion == "success" and
+                .event == "push" and .head_branch == "main" and .head_sha == $sha and
+                .repository.full_name == $repo and .head_repository.full_name == $repo and
+                .path == ".github/workflows/ci.yml"
+              ) | .id') &&
+            gh api "$endpoint/runs/$run/jobs?filter=latest&per_page=100" |
+            jq -e --arg sha "$GITHUB_SHA" --arg run "$run" '
+              [.jobs[] | select(.name == "Validate")] |
+              length == 1 and (.[0] |
+                (.run_id | tostring) == $run and .head_sha == $sha and
+                .status == "completed" and .conclusion == "success" and
+                any(.steps[]; .name == "Require successful validation" and .conclusion == "success"))
+            ' >/dev/null; then
+            echo "verified=true" >> "$GITHUB_OUTPUT"
+            echo "Reused [main CI]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run) for $GITHUB_SHA." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No verified main validation. Running the release checks."
+          fi
+      - name: Verify successful jobs against the merged tree
+        if: github.event_name == 'push'
+        id: previous
+        uses: stephenlclarke/container-compose/.github/actions/verified-checks@d9cd078262929c86e5d518ff63eb09d54474e62f
+        with:
+          spec: |
+            {
+              "repo": "container-engine-api",
+              "workflow": "ci.yml",
+              "prefix": "sonar-coverage-",
+              "checks": {
+                "test": {
+                  "job": "Format, build, and test",
+                  "steps": [
+                    "Validate formatting and documentation",
+                    "Build the streaming fixture",
+                    "Run tests and enforce coverage",
+                    "Upload coverage evidence"
+                  ],
+                  "labels": [
+                    "macos-26"
+                  ]
+                },
+                "address": {
+                  "job": "Test with address sanitizer",
+                  "steps": [
+                    "Build and test instrumented bundle"
+                  ],
+                  "labels": [
+                    "macos-26"
+                  ]
+                },
+                "thread": {
+                  "job": "Test with thread sanitizer",
+                  "steps": [
+                    "Build and test instrumented bundle"
+                  ],
+                  "labels": [
+                    "macos-26"
+                  ]
+                }
+              },
+              "files": [
+                "coverage.xml",
+                "coverage.lcov"
+              ]
+            }
+      - name: Retain verified coverage for this run
+        if: steps.previous.outputs.test == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: sonar-coverage-${{ github.sha }}
+          path: ${{ runner.temp }}/verified-reports/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
   test:
     name: Format, build, and test
     # Drafts carry local Bazel evidence; hosted gates run when explicitly ready.
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    needs: previous
+    if: >-
+      !cancelled() && (needs.previous.result == 'success' || needs.previous.result == 'skipped') && needs.previous.outputs.test != 'true' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: macos-26
     timeout-minutes: 45
     env:
@@ -38,33 +143,152 @@ jobs:
           bash -n Tools/ci/*.sh
           swiftformat --lint Package.swift Sources Tests Tools/ContainerEngineStreamingPerformanceFixture
           markdownlint README.md docs
-      - name: Build tests
-        run: |
-          swift build --disable-automatic-resolution -Xswiftc -warnings-as-errors --build-tests
-          swift build --disable-automatic-resolution -Xswiftc -warnings-as-errors --target ContainerEngineStreamingPerformanceFixture
-      - name: Run tests
-        timeout-minutes: 5
-        run: |
-          test_bin_path="$(swift build --disable-automatic-resolution --show-bin-path)"
-          Tools/ci/run-swift-testing-bundle.sh \
-            "$test_bin_path/container-engine-apiPackageTests.xctest/Contents/MacOS/container-engine-apiPackageTests" \
-            --no-parallel
+      - name: Build the streaming fixture
+        run: swift build --disable-automatic-resolution -Xswiftc -warnings-as-errors --enable-code-coverage --target ContainerEngineStreamingPerformanceFixture
+      - name: Run tests and enforce coverage
+        timeout-minutes: 15
+        run: make coverage
+      - name: Upload coverage evidence
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: sonar-coverage-${{ github.sha }}
+          path: |
+            coverage.lcov
+            coverage.xml
+          overwrite: true
+          if-no-files-found: error
 
-      - name: Test with address and thread sanitizers
+  sanitizer:
+    name: Test with ${{ matrix.sanitizer }} sanitizer
+    needs: previous
+    if: >-
+      !cancelled() && (needs.previous.result == 'success' || needs.previous.result == 'skipped') &&
+      (github.event_name != 'pull_request' || github.event.pull_request.draft == false) &&
+      (needs.previous.outputs.address != 'true' || needs.previous.outputs.thread != 'true')
+    runs-on: macos-26
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        sanitizer: ${{ fromJSON(needs.previous.outputs.address == 'true' && '["thread"]' || needs.previous.outputs.thread == 'true' && '["address"]' || '["address","thread"]') }}
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      SANITIZER: ${{ matrix.sanitizer }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build and test instrumented bundle
         run: |
-          for sanitizer in address thread; do
-            scratch="$RUNNER_TEMP/engine-api-$sanitizer"
-            swift build --disable-automatic-resolution --scratch-path "$scratch" --sanitize="$sanitizer" --build-tests
-            bin="$(swift build --disable-automatic-resolution --scratch-path "$scratch" --show-bin-path)"
-            Tools/ci/run-swift-testing-bundle.sh \
-              "$bin/container-engine-apiPackageTests.xctest/Contents/MacOS/container-engine-apiPackageTests" \
-              --sanitize="$sanitizer" --no-parallel
-          done
+          swift build --disable-automatic-resolution --sanitize="$SANITIZER" --build-tests
+          bin="$(swift build --disable-automatic-resolution --show-bin-path)"
+          Tools/ci/run-swift-testing-bundle.sh \
+            "$bin/container-engine-apiPackageTests.xctest/Contents/MacOS/container-engine-apiPackageTests" \
+            --sanitize="$SANITIZER" --no-parallel
+
+  analyze:
+    name: Analyze Swift
+    if: >-
+      !cancelled() && (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.previous.result == 'success' && needs.previous.outputs.test == 'true')) &&
+      github.event_name != 'release' && (github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'))
+    needs: [previous, test]
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the tested source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download coverage from this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: sonar-coverage-${{ github.sha }}
+      - name: Verify the tested revision
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -s coverage.xml
+
+      - name: Validate SonarQube project policy
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          set -euo pipefail
+          settings="$(
+            curl --fail --silent --show-error \
+              --user "${SONAR_TOKEN}:" \
+              'https://sonarcloud.io/api/settings/values?component=stephenlclarke_container-engine-api&keys=sonar.leak.period,sonar.leak.period.type'
+          )"
+          jq -e '
+            ([.settings[] | select(.key == "sonar.leak.period") | .value] == ["previous_version"])
+            and
+            ([.settings[] | select(.key == "sonar.leak.period.type") | .value] == ["previous_version"])
+          ' <<< "${settings}" >/dev/null
+
+      - name: Analyze pull request with SonarQube Cloud
+        if: github.event_name == 'pull_request'
+        uses: SonarSource/sonarqube-scan-action@22918119ff8e1ca75a623e15c8296b6ea4fbe28f # v8.2.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.projectVersion=${{ github.sha }}
+            -Dsonar.pullrequest.key=${{ github.event.pull_request.number }}
+            -Dsonar.pullrequest.branch=${{ github.head_ref }}
+            -Dsonar.pullrequest.base=${{ github.base_ref }}
+            -Dsonar.qualitygate.wait=true
+
+      - name: Analyze main with SonarQube Cloud
+        if: github.event_name != 'pull_request'
+        uses: SonarSource/sonarqube-scan-action@22918119ff8e1ca75a623e15c8296b6ea4fbe28f # v8.2.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.projectVersion=${{ github.sha }}
+            -Dsonar.branch.name=${{ github.ref_name }}
+            -Dsonar.qualitygate.wait=true
+
+      - name: Require clean new code and security review
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          set -euo pipefail
+          context=()
+          if [[ "${GITHUB_EVENT_NAME}" == 'pull_request' ]]; then
+            context+=(--data-urlencode 'pullRequest=${{ github.event.pull_request.number }}')
+          else
+            context+=(--data-urlencode "branch=${GITHUB_REF_NAME}")
+          fi
+          issues="$(
+            curl --fail --silent --show-error --user "${SONAR_TOKEN}:" --get \
+              --data-urlencode 'componentKeys=stephenlclarke_container-engine-api' \
+              --data-urlencode 'resolved=false' \
+              --data-urlencode 'inNewCodePeriod=true' \
+              --data-urlencode 'ps=100' \
+              "${context[@]}" \
+              https://sonarcloud.io/api/issues/search
+          )"
+          hotspots="$(
+            curl --fail --silent --show-error --user "${SONAR_TOKEN}:" --get \
+              --data-urlencode 'projectKey=stephenlclarke_container-engine-api' \
+              --data-urlencode 'inNewCodePeriod=true' \
+              --data-urlencode 'ps=100' \
+              "${context[@]}" \
+              https://sonarcloud.io/api/hotspots/search
+          )"
+          jq -e '.total == 0' <<< "${issues}" >/dev/null
+          jq -e '.paging.total == 0' <<< "${hotspots}" >/dev/null
 
   documentation:
     name: Build DocC documentation
-    if: github.event_name == 'release'
-    needs: test
+    if: >-
+      !cancelled() && github.event_name == 'release' &&
+      (needs.test.result == 'success' ||
+       (needs.test.result == 'skipped' && needs.previous.result == 'success' && needs.previous.outputs.test == 'true'))
+    needs: [previous, test]
     runs-on: macos-26
     timeout-minutes: 45
     env:
@@ -86,13 +310,24 @@ jobs:
   validate:
     name: Validate
     if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
-    needs: [test, documentation]
+    needs: [previous, test, sanitizer, documentation, analyze]
     runs-on: ubuntu-24.04
     steps:
       - name: Require successful validation
         env:
           DOCUMENTATION_RESULT: ${{ needs.documentation.result }}
+          BOTH_VERIFIED: ${{ needs.previous.result == 'success' && needs.previous.outputs.address == 'true' && needs.previous.outputs.thread == 'true' }}
+          SANITIZER_RESULT: ${{ needs.sanitizer.result }}
+          SCAN_RESULT: ${{ needs.analyze.result }}
+          SCAN_REQUIRED: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]') }}
           TEST_RESULT: ${{ needs.test.result }}
+          TEST_VERIFIED: ${{ needs.previous.result == 'success' && needs.previous.outputs.test == 'true' }}
         run: |
-          test "$TEST_RESULT" = success
-          test "$DOCUMENTATION_RESULT" = success || test "$DOCUMENTATION_RESULT" = skipped
+          test "$TEST_RESULT" = success || { test "$TEST_RESULT" = skipped && test "$TEST_VERIFIED" = true; } || exit 1
+          test "$SANITIZER_RESULT" = success || { test "$SANITIZER_RESULT" = skipped && test "$BOTH_VERIFIED" = true; } || exit 1
+          if [[ "$SCAN_REQUIRED" == true ]]; then test "$SCAN_RESULT" = success; fi
+          if [[ "$GITHUB_EVENT_NAME" == release ]]; then
+            test "$DOCUMENTATION_RESULT" = success
+          else
+            test "$DOCUMENTATION_RESULT" = success || test "$DOCUMENTATION_RESULT" = skipped
+          fi
